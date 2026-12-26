@@ -10,14 +10,14 @@
 ## Core Features Implemented
 - Google sign-in, sign-out, and first-time profile creation flow.
 - Targets card in Analyse: workout days a week (default 4), intake kcal (default 1,800) and net kcal (default 1,500).
-- Deficit chart: logged calories minus 400 on workout days, orange at or under the net target. Days without logged calories are empty.
+- Deficit chart: logged calories minus 400 on workout days, orange at or under the net target. Days with under 1,000 kcal logged count as half logged, never as a deficit (chart and calendar). Days without logged calories are empty.
 - Week calendar with per-day selection and future-day lockout.
 - Muscle group chips to toggle groups for the selected day.
 - Weekly roll-up that lists groups hit with counts.
 - Interactive muscle map component that toggles groups on click.
 - Muscle map highlight is based on "worked this week."
 - Log Diet card: rotary dial (starts at 1,200 kcal, logs when it comes to rest), screenshot upload with a confirm step.
-- Calendar days: green circle for a workout, yellow ring for calories logged, yellow circle for a deficit (net at or under the net target), with a solid yellow ring if there was also a workout.
+- Calendar days: green ring for a workout, yellow ring for calories logged, yellow ring with a green ring inside for both. A deficit (net at or under the net target) is a yellow fill with a yellow ring, the only fill used, whether or not there was a workout.
 - The Log Diet title follows the calories (`src/diet/intakeTitle.ts`), live while the dial turns.
 - Diet streak: consecutive days logged at or under target. The current target applies to all past days.
 

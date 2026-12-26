@@ -10,7 +10,7 @@
 ## Core Features Implemented
 - Google sign-in, sign-out, and first-time profile creation flow.
 - Targets card in Analyse: workout days a week (default 4), intake kcal (default 1,800) and net kcal (default 1,500).
-- Deficit chart: logged calories minus 400 on workout days, orange at or under the net target. Days without logged calories are empty.
+- Deficit chart: logged calories minus 400 on workout days, orange at or under the net target. Days with under 1,000 kcal logged count as half logged, never as a deficit (chart and calendar). Days without logged calories are empty.
 - Week calendar with per-day selection and future-day lockout.
 - Muscle group chips to toggle groups for the selected day.
 - Weekly roll-up that lists groups hit with counts.

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import ConsistencyChart, { type ConsistencyBar } from './ConsistencyChart'
 import { isOnTarget, type DietLog } from '../diet/dietStreak'
-import { getNetCalories } from '../diet/netCalories'
+import { getNetCalories, isDeficit, isHalfLogged } from '../diet/netCalories'
 
 type HistoryWeek = {
   start: Date
@@ -48,7 +48,13 @@ export default function AnalyseModeView({
     }
   })
 
-  const buildCalorieChart = (getCalories: (iso: string) => number | undefined, target: number, unit: string) => {
+  const buildCalorieChart = (
+    getCalories: (iso: string) => number | undefined,
+    isGood: (iso: string) => boolean,
+    target: number,
+    unit: string,
+    getNote: (iso: string) => string = () => ''
+  ) => {
     const bars = dietDates.map((date): ConsistencyBar => {
       const key = formatLocalIsoDate(date)
       const label = formatShortDate(date)
@@ -61,8 +67,8 @@ export default function AnalyseModeView({
         detail:
           calories === undefined
             ? `${label}: not logged`
-            : `${label}: ${calories.toLocaleString('en-US')} ${unit}${isOver ? ', over' : ''}`,
-        color: isOnTarget(calories, target) ? 'orange' : 'gray',
+            : `${label}: ${calories.toLocaleString('en-US')} ${unit}${isOver ? ', over' : getNote(key)}`,
+        color: isGood(key) ? 'orange' : 'gray',
       }
     })
     // Headroom above the tallest value, so the target never sits on the top label.
@@ -70,11 +76,18 @@ export default function AnalyseModeView({
     return { bars, target, max: Math.ceil((peak * 1.2) / 500) * 500 }
   }
 
-  const intakeChart = buildCalorieChart((iso) => dietLog[iso], dietTarget, 'kcal')
+  const intakeChart = buildCalorieChart(
+    (iso) => dietLog[iso],
+    (iso) => isOnTarget(dietLog[iso], dietTarget),
+    dietTarget,
+    'kcal'
+  )
   const netChart = buildCalorieChart(
     (iso) => getNetCalories(dietLog[iso], workoutDateSet.has(iso)),
+    (iso) => isDeficit(dietLog[iso], workoutDateSet.has(iso), netTarget),
     netTarget,
-    'net'
+    'net',
+    (iso) => (isHalfLogged(dietLog[iso]) ? ', half day' : '')
   )
 
   return (

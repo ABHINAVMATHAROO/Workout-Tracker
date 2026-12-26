@@ -23,8 +23,8 @@ import LogModeView from './components/LogModeView'
 import LogDietCard from './components/LogDietCard'
 import AnalyseModeView from './components/AnalyseModeView'
 import TargetsCard from './components/TargetsCard'
-import { calculateDietStreak, isOnTarget } from './diet/dietStreak'
-import { getNetCalories } from './diet/netCalories'
+import { calculateDietStreak } from './diet/dietStreak'
+import { isDeficit } from './diet/netCalories'
 import {
   DEFAULT_USER_DATA,
   saveCalories,
@@ -304,7 +304,7 @@ export default function App() {
     () =>
       new Set(
         Object.keys(dietLog).filter((iso) =>
-          isOnTarget(getNetCalories(dietLog[iso], workoutDateSet.has(iso)), netTarget)
+          isDeficit(dietLog[iso], workoutDateSet.has(iso), netTarget)
         )
       ),
     [dietLog, netTarget, workoutDateSet]

@@ -11,37 +11,29 @@ export default function StreakCard({
   currentDietStreak,
   bestDietStreak,
 }: StreakCardProps) {
+  const streaks = [
+    { label: 'Workout weeks', current: currentWorkoutStreak, best: bestWorkoutStreak },
+    { label: 'Diet days', current: currentDietStreak, best: bestDietStreak },
+  ]
+
   return (
-    <div className="hero-card streak-card">
-      <p className="label">Streak</p>
+    <section className="card">
+      <div className="section-head section-head-inline">
+        <div className="section-title">
+          <h2 className="section-title-nowrap">Streak</h2>
+        </div>
+      </div>
       <div className="streak-split">
-        <div className="streak-current">
-          <div className="streak-number">{currentWorkoutStreak}</div>
-          <div className="streak-copy">
-            <span className="streak-title">Current</span>
-            <span className="streak-subtitle">Workout weeks</span>
+        {streaks.map(({ label, current, best }) => (
+          <div className="streak-item" key={label}>
+            <span className="streak-number">{current}</span>
+            <div className="streak-copy">
+              <span className="streak-title">{label}</span>
+              <span className="streak-best">Best {best}</span>
+            </div>
           </div>
-        </div>
-        <div className="streak-divider" />
-        <div className="streak-best">
-          <span className="streak-best-label">Best</span>
-          <span className="streak-best-value">{bestWorkoutStreak}</span>
-        </div>
+        ))}
       </div>
-      <div className="streak-split streak-split-diet">
-        <div className="streak-current">
-          <div className="streak-number">{currentDietStreak}</div>
-          <div className="streak-copy">
-            <span className="streak-title">Current</span>
-            <span className="streak-subtitle">Diet days</span>
-          </div>
-        </div>
-        <div className="streak-divider" />
-        <div className="streak-best">
-          <span className="streak-best-label">Best</span>
-          <span className="streak-best-value">{bestDietStreak}</span>
-        </div>
-      </div>
-    </div>
+    </section>
   )
 }

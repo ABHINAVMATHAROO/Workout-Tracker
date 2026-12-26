@@ -3,7 +3,6 @@ import SelectDayCard from './SelectDayCard'
 import LogWorkoutCard from './LogWorkoutCard'
 import WorkoutDetailsCard from './WorkoutDetailsCard'
 import ThisWeekCard from './ThisWeekCard'
-import MonthlyWorkoutTimeBlurb from './MonthlyWorkoutTimeBlurb'
 
 type LogModeViewProps = {
   weekDates: Date[]
@@ -31,8 +30,6 @@ type LogModeViewProps = {
   goalDays: number
   goalBoxCount: number
   onEditGoal: () => void
-  currentMonthLabel: string
-  monthlyWorkoutTimePercentLabel: string
 }
 
 export default function LogModeView({
@@ -61,16 +58,9 @@ export default function LogModeView({
   goalDays,
   goalBoxCount,
   onEditGoal,
-  currentMonthLabel,
-  monthlyWorkoutTimePercentLabel,
 }: LogModeViewProps) {
   return (
     <>
-      <MonthlyWorkoutTimeBlurb
-        monthLabel={currentMonthLabel}
-        percentLabel={monthlyWorkoutTimePercentLabel}
-      />
-
       <SelectDayCard
         weekDates={weekDates}
         today={today}

@@ -4,7 +4,8 @@
 - Vite + React + TypeScript single-page app for tracking workouts.
 - Firebase Auth (Google provider) + Firestore for user profiles and workouts.
 - Weekly dashboard with goal tracking, per-day selection, and muscle group logging.
-- Train mode supports preset generation plus user-customized routines with per-set editing.
+- Daily calorie logging, typed in or read from a screenshot by on-device OCR.
+- Analyse tab with weekly workout and 8-day calorie charts.
 
 ## Core Features Implemented
 - Google sign-in, sign-out, and first-time profile creation flow.
@@ -14,46 +15,22 @@
 - Weekly roll-up that lists groups hit with counts.
 - Interactive muscle map component that toggles groups on click.
 - Muscle map highlight is based on "worked this week."
-- Train mode with muscle selection + intensity selection.
-- Custom per-user train routines auto-load as `Mine` when available.
-- Accordion-based exercise editor with per-set reps/load editing and add/remove set support.
-- Warm-up and stretch are editable accordions with selectable chips.
+- Log Diet card: calorie stepper, screenshot upload with a confirm step, daily target.
+- Calendar days logged at or under target are orange; days with a workout too are split green/orange.
+- Diet streak: consecutive days logged at or under target. The current target applies to all past days.
 
 ## Data Model (Firestore)
 - Collection: `users`
 - Document: `users/{uid}`
 - Fields: `userId`, `email`, `name`, `photoUrl`, `createdAt`
-- Optional fields: `trainPreferences.loadUnit`, `coachSettings.*`, streak fields
+- Optional fields: `coachSettings.*`, streak fields
+- Diet fields: `dietLog.{yyyy-mm-dd}` (kcal number), `dietTargetKcal`
 
 - Collection: `workouts`
 - Document id format: `{uid}_{yyyy-mm-dd}`
 - Fields: `userId`, `date`, `muscleGroups`, `updatedAt`
 
-- Subcollection: `users/{uid}/trainRoutines`
-- Document id: `{muscleGroup}` (one custom routine per user per muscle group)
-- Fields:
-  - `userId`
-  - `muscleGroup`
-  - `variant` (`mine`)
-  - `baseIntensity` (`Beginner` | `Intermediate` | `Pro`)
-  - `focus`
-  - `regions[]` (`area`, `anatomicalName`, `focus`)
-  - `mainExercises[]`:
-    - `exercise`
-    - `equipment`
-    - `activatedRegion[]`
-    - `sets`
-    - `repsPreset`
-    - `load`
-    - `loadUnit`
-    - `setDetails[]`:
-      - `repsPreset`
-      - `load`
-      - `loadUnit`
-  - `warmup[]`
-  - `postWorkoutStretch[]`
-  - `createdAt`
-  - `updatedAt`
+- `users/{uid}/trainRoutines` and `trainPreferences` may still hold data from the removed Train tab; the app no longer reads them.
 
 ## Muscle Groups
 - `Chest`
@@ -70,10 +47,12 @@
 - `src/firebase.ts` Firebase config and providers
 - `src/MuscleMapSvg.tsx` interactive SVG muscle map with event delegation
 - `src/styles.css` global styles and muscle map highlighting styles
-- `src/train/TrainModeView.tsx` train-mode orchestration and persistence wiring
-- `src/train/components/TrainPlanCard.tsx` accordion UI for exercise/set editing
-- `src/train/trainRoutineStore.ts` Firestore reads/writes for custom routines and load unit
-- `src/train/routineMapper.ts` preset<->custom routine mapping and normalization
+- `src/components/LogDietCard.tsx` calorie entry, upload and target UI
+- `src/components/AnalyseModeView.tsx` + `ConsistencyChart.tsx` charts
+- `src/diet/readScreenshot.ts` image clean-up and Tesseract OCR (language data in `public/ocr/`)
+- `src/diet/parseCalories.ts` rules that turn OCR text into a total
+- `src/diet/dietStreak.ts`, `src/diet/dietStore.ts` streak logic and Firestore access
+- `src/train/` coach mode only; not reachable from the nav
 
 ## Muscle Map Notes
 - Current SVG is a placeholder made of simple shapes.
@@ -84,3 +63,4 @@
 ## Development
 - Install and run with Vite scripts in `package.json`.
 - Build output goes to `dist/`.
+- `npm test` runs the parser and streak tests (Node 22.6+).

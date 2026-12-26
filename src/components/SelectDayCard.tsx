@@ -6,6 +6,7 @@ type SelectDayCardProps = {
   selectedDate: string
   daysWorked: number
   workoutDateSet: Set<string>
+  dietDateSet: Set<string>
   formatWeekday: (date: Date) => string
   formatLocalIsoDate: (date: Date) => string
   onSelectDate: (iso: string) => void
@@ -17,6 +18,7 @@ export default function SelectDayCard({
   selectedDate,
   daysWorked,
   workoutDateSet,
+  dietDateSet,
   formatWeekday,
   formatLocalIsoDate,
   onSelectDate,
@@ -283,6 +285,7 @@ export default function SelectDayCard({
                     'month-day-circle',
                     'week-day-circle',
                     hasWorkout ? 'has-workout' : '',
+                    dietDateSet.has(iso) ? 'has-diet' : '',
                     isToday ? 'today' : '',
                     isSelected ? 'selected' : '',
                     isPast ? 'past' : '',
@@ -334,6 +337,7 @@ export default function SelectDayCard({
                   className={[
                     'month-day-circle',
                     hasWorkout ? 'has-workout' : '',
+                    dietDateSet.has(iso) ? 'has-diet' : '',
                     isToday ? 'today' : '',
                     isSelected ? 'selected' : '',
                     inDisplayedMonth ? '' : 'outside',

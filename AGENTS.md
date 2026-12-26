@@ -9,13 +9,13 @@
 
 ## Core Features Implemented
 - Google sign-in, sign-out, and first-time profile creation flow.
-- Weekly progress summary with goal slider and completion percentage.
+- Targets card in Analyse for workout days a week (default 4) and calories a day (default 1,800).
 - Week calendar with per-day selection and future-day lockout.
 - Muscle group chips to toggle groups for the selected day.
 - Weekly roll-up that lists groups hit with counts.
 - Interactive muscle map component that toggles groups on click.
 - Muscle map highlight is based on "worked this week."
-- Log Diet card: rotary dial (starts at 1,200 kcal, logs when it comes to rest), screenshot upload with a confirm step, daily target (default 1,800).
+- Log Diet card: rotary dial (starts at 1,200 kcal, logs when it comes to rest), screenshot upload with a confirm step.
 - Calendar days logged at or under target are orange; days with a workout too are split green/orange.
 - Diet streak: consecutive days logged at or under target. The current target applies to all past days.
 
@@ -25,6 +25,7 @@
 - Fields: `userId`, `email`, `name`, `photoUrl`, `createdAt`
 - Optional fields: `coachSettings.*`, streak fields
 - Diet fields: `dietLog.{yyyy-mm-dd}` (kcal number), `dietTargetKcal`
+- `workoutTargetDays`: weekly workout target
 
 - Collection: `workouts`
 - Document id format: `{uid}_{yyyy-mm-dd}`
@@ -48,13 +49,14 @@
 - `src/MuscleMapSvg.tsx` interactive SVG muscle map with event delegation
 - `src/styles.css` global styles and muscle map highlighting styles
 - `src/components/CalorieDial.tsx` rotary dial
-- `src/components/LogDietCard.tsx` calorie entry, upload and target UI
+- `src/components/LogDietCard.tsx` calorie entry and upload UI
 - `src/components/AnalyseModeView.tsx` + `ConsistencyChart.tsx` charts
 - `src/diet/readScreenshot.ts` image clean-up and Tesseract OCR (language data in `public/ocr/`)
 - `src/diet/parseCalories.ts` rules that turn OCR text into a total
 - `src/diet/parseTable.ts` reads the Item / kcal / Protein table and Calories summary box
 - `src/diet/parseDate.ts` finds the day a screenshot is for
-- `src/diet/dietStreak.ts`, `src/diet/dietStore.ts` streak logic and Firestore access
+- `src/diet/dietStreak.ts` streak logic
+- `src/userData.ts` Firestore access for the diet log and both targets
 - `src/train/` coach mode only; not reachable from the nav
 
 ## Muscle Map Notes

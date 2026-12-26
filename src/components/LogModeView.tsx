@@ -2,7 +2,6 @@ import type { ReactNode } from 'react'
 import SelectDayCard from './SelectDayCard'
 import LogWorkoutCard from './LogWorkoutCard'
 import WorkoutDetailsCard from './WorkoutDetailsCard'
-import ThisWeekCard from './ThisWeekCard'
 
 type LogModeViewProps = {
   weekDates: Date[]
@@ -25,11 +24,6 @@ type LogModeViewProps = {
   weeklyMuscleCounts: Map<string, number>
   weeklyWorkedGroups: Set<string>
   onToggleDayMuscle: (group: string) => void
-  daysToGo: number
-  daysOverGoal: number
-  goalDays: number
-  goalBoxCount: number
-  onEditGoal: () => void
 }
 
 export default function LogModeView({
@@ -53,11 +47,6 @@ export default function LogModeView({
   weeklyMuscleCounts,
   weeklyWorkedGroups,
   onToggleDayMuscle,
-  daysToGo,
-  daysOverGoal,
-  goalDays,
-  goalBoxCount,
-  onEditGoal,
 }: LogModeViewProps) {
   return (
     <>
@@ -97,15 +86,6 @@ export default function LogModeView({
         formatShortDate={formatShortDate}
         onToggleHighlights={onToggleHighlights}
         onToggleDayMuscle={onToggleDayMuscle}
-      />
-
-      <ThisWeekCard
-        daysWorked={daysWorked}
-        daysToGo={daysToGo}
-        daysOverGoal={daysOverGoal}
-        goalDays={goalDays}
-        goalBoxCount={goalBoxCount}
-        onEditGoal={onEditGoal}
       />
     </>
   )

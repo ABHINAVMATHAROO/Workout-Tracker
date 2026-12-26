@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type Poin
 
 type CalorieDialProps = {
   value: number
+  /** An unlogged day shows its starting value greyed out. */
+  isLogged: boolean
   label: string
   /** Called once the dial comes to rest. Resolves to false if the value was not saved. */
   onCommit: (calories: number) => Promise<boolean>
@@ -37,7 +39,7 @@ type Drag = {
 const clamp = (calories: number) => Math.max(MIN, Math.min(MAX, calories))
 const snap = (calories: number) => clamp(Math.round(calories / STEP) * STEP)
 
-export default function CalorieDial({ value, label, onCommit }: CalorieDialProps) {
+export default function CalorieDial({ value, isLogged, label, onCommit }: CalorieDialProps) {
   const [position, setPosition] = useState(value)
   const positionRef = useRef(value)
   const valueRef = useRef(value)
@@ -197,14 +199,14 @@ export default function CalorieDial({ value, label, onCommit }: CalorieDialProps
       aria-valuemin={MIN}
       aria-valuemax={MAX}
       aria-valuenow={shown}
-      aria-valuetext={`${shown} kcal`}
+      aria-valuetext={`${shown} kcal${isLogged ? '' : ', not logged'}`}
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerEnd}
       onPointerCancel={handlePointerEnd}
       onKeyDown={handleKeyDown}
     >
-      <p className="calorie-dial-value">
+      <p className={`calorie-dial-value ${isLogged || isTurning.current ? '' : 'is-unlogged'}`}>
         {shown.toLocaleString('en-US')} <span>kcal</span>
       </p>
       <svg viewBox={`0 0 ${WIDTH} 46`} aria-hidden="true">

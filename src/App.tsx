@@ -22,8 +22,16 @@ import MonthlyWorkoutTimeBlurb from './components/MonthlyWorkoutTimeBlurb'
 import LogModeView from './components/LogModeView'
 import LogDietCard from './components/LogDietCard'
 import AnalyseModeView from './components/AnalyseModeView'
+import TargetsCard from './components/TargetsCard'
 import { calculateDietStreak, isOnTarget } from './diet/dietStreak'
-import { DEFAULT_DIET_TARGET, saveCalories, saveDietTarget, watchDiet, type DietData } from './diet/dietStore'
+import {
+  DEFAULT_USER_DATA,
+  saveCalories,
+  saveDietTarget,
+  saveWorkoutTarget,
+  watchUserData,
+  type UserData,
+} from './userData'
 
 const MUSCLE_CATEGORIES = {
   Push: ['Chest', 'Triceps', 'Shoulder'],
@@ -158,8 +166,6 @@ const signInWithGoogle = async (setAuthStatus: (status: AuthStatus) => void) => 
   await signInWithPopup(auth, googleProvider)
 }
 
-const EMPTY_DIET: DietData = { log: {}, target: DEFAULT_DIET_TARGET }
-
 const CoachModeView = lazy(() => import('./train/CoachModeView'))
 
 export default function App() {
@@ -169,17 +175,16 @@ export default function App() {
     return now
   }, [])
 
-  const [goalDays, setGoalDays] = useState(4)
   const [appMode, setAppMode] = useState<AppMode>('log')
   const [workouts, setWorkouts] = useState<Workout[]>([])
-  const [diet, setDiet] = useState<DietData>(EMPTY_DIET)
+  const [userData, setUserData] = useState<UserData>(DEFAULT_USER_DATA)
+  const { dietLog, dietTarget, workoutTarget: goalDays } = userData
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
   const [pendingProfile, setPendingProfile] = useState<User | null>(null)
   const [profileData, setProfileData] = useState<ProfileData | null>(null)
   const [showAllMuscleHighlights, setShowAllMuscleHighlights] = useState(false)
   const [muscleView, setMuscleView] = useState<'front' | 'back'>('front')
-  const [showGoalDialog, setShowGoalDialog] = useState(false)
   const weekStart = useMemo(() => startOfWeekMonday(today), [today])
   const weekDates = useMemo(
     () => Array.from({ length: 7 }, (_, idx) => addDays(weekStart, idx)),
@@ -225,9 +230,6 @@ export default function App() {
   }, [workouts])
 
   const daysWorked = workoutsThisWeekSet.size
-  const daysToGo = Math.max(0, goalDays - daysWorked)
-  const daysOverGoal = Math.max(0, daysWorked - goalDays)
-  const goalBoxCount = Math.max(7, goalDays)
   const { currentWorkoutStreak, bestWorkoutStreak, bestGoalStreak } =
     useMemo(() => calculateStreaks(workouts, goalDays, today), [workouts, goalDays, today])
   const bestWorkoutDisplay = bestWorkoutStreak
@@ -295,12 +297,12 @@ export default function App() {
 
   const dietDates = useMemo(() => Array.from({ length: 8 }, (_, idx) => addDays(today, idx - 7)), [today])
   const dietDateSet = useMemo(
-    () => new Set(Object.keys(diet.log).filter((iso) => isOnTarget(diet.log[iso], diet.target))),
-    [diet]
+    () => new Set(Object.keys(dietLog).filter((iso) => isOnTarget(dietLog[iso], dietTarget))),
+    [dietLog, dietTarget]
   )
   const dietStreak = useMemo(
-    () => calculateDietStreak(diet.log, diet.target, formatLocalIsoDate(today)),
-    [diet, today]
+    () => calculateDietStreak(dietLog, dietTarget, formatLocalIsoDate(today)),
+    [dietLog, dietTarget, today]
   )
 
   useEffect(() => {
@@ -309,7 +311,7 @@ export default function App() {
       if (!nextUser) {
         setAuthStatus('signed-out')
         setWorkouts([])
-        setDiet(EMPTY_DIET)
+        setUserData(DEFAULT_USER_DATA)
         setProfileData(null)
         return
       }
@@ -356,7 +358,7 @@ export default function App() {
     if (!user || authStatus !== 'ready') {
       return undefined
     }
-    return watchDiet(user.uid, setDiet)
+    return watchUserData(user.uid, setUserData)
   }, [authStatus, user])
 
   useEffect(() => {
@@ -551,10 +553,8 @@ export default function App() {
                 selectedDate={selectedDate}
                 todayIso={formatLocalIsoDate(today)}
                 formatDateLabel={(iso) => formatShortDate(parseIsoDate(iso))}
-                log={diet.log}
-                target={diet.target}
+                log={dietLog}
                 onSaveCalories={(iso, calories) => saveCalories(user.uid, iso, calories)}
-                onSaveTarget={(target) => saveDietTarget(user.uid, target)}
               />
             ) : null
           }
@@ -581,11 +581,6 @@ export default function App() {
           weeklyMuscleCounts={weeklyMuscleCounts}
           weeklyWorkedGroups={weeklyWorkedGroups}
           onToggleDayMuscle={toggleDayMuscle}
-          daysToGo={daysToGo}
-          daysOverGoal={daysOverGoal}
-          goalDays={goalDays}
-          goalBoxCount={goalBoxCount}
-          onEditGoal={() => setShowGoalDialog(true)}
         />
       ) : appMode === 'analyse' ? (
         <>
@@ -599,11 +594,19 @@ export default function App() {
             historyWeeks={historyWeeks}
             goalDays={goalDays}
             dietDates={dietDates}
-            dietLog={diet.log}
-            dietTarget={diet.target}
+            dietLog={dietLog}
+            dietTarget={dietTarget}
             formatShortDate={formatShortDate}
             formatLocalIsoDate={formatLocalIsoDate}
           />
+          {user ? (
+            <TargetsCard
+              workoutTarget={goalDays}
+              dietTarget={dietTarget}
+              onSaveWorkoutTarget={(days) => saveWorkoutTarget(user.uid, days)}
+              onSaveDietTarget={(calories) => saveDietTarget(user.uid, calories)}
+            />
+          ) : null}
         </>
       ) : (
         <Suspense
@@ -618,35 +621,6 @@ export default function App() {
       )}
     </div>
     <FloatingModeNav mode={appMode} onChangeMode={setAppMode} />
-    {appMode === 'log' && showGoalDialog ? (
-      <div className="dialog-backdrop" role="presentation" onClick={() => setShowGoalDialog(false)}>
-        <div
-          className="dialog"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="goal-dialog-title"
-          onClick={(event) => event.stopPropagation()}
-        >
-          <h3 id="goal-dialog-title">Set weekly target</h3>
-          <p className="muted">How many days you want to work out every week?</p>
-          <div className="goal-slider">
-            <input
-              type="range"
-              min={1}
-              max={7}
-              value={goalDays}
-              onChange={(event) => setGoalDays(Number(event.target.value))}
-            />
-            <div className="goal-slider-footer">
-              <span className="goal-slider-value">{goalDays} days</span>
-              <button type="button" className="ghost" onClick={() => setShowGoalDialog(false)}>
-                Save and close
-              </button>
-            </div>
-          </div>
-        </div>
-      </div>
-    ) : null}
     </>
   )
 }

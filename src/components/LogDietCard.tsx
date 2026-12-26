@@ -1,23 +1,26 @@
 import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import CalorieStepper, { parseCalorieInput } from './CalorieStepper'
 import DietDialog from './DietDialog'
-import { isOnTarget } from '../diet/dietStreak'
-import { parseCalories, type CalorieParseResult } from '../diet/parseCalories'
+import { isOnTarget, type DietLog } from '../diet/dietStreak'
+import { parseCalories, sumItems, type CalorieParseResult } from '../diet/parseCalories'
+import { parseMessageDate } from '../diet/parseDate'
 import { readScreenshot } from '../diet/readScreenshot'
 
 type LogDietCardProps = {
   selectedDate: string
-  dateLabel: string
-  calories: number | undefined
+  todayIso: string
+  formatDateLabel: (iso: string) => string
+  log: DietLog
   target: number | null
   onSaveCalories: (iso: string, calories: number | null) => Promise<void>
   onSaveTarget: (target: number) => Promise<void>
 }
 
 type Scan = {
+  /** Day it will be logged to. */
   iso: string
-  dateLabel: string
-  previous: number | undefined
+  selectedIso: string
+  messageIso: string | null
   result: CalorieParseResult
 }
 
@@ -31,12 +34,15 @@ const format = (value: number) => value.toLocaleString('en-US')
 
 export default function LogDietCard({
   selectedDate,
-  dateLabel,
-  calories,
+  todayIso,
+  formatDateLabel,
+  log,
   target,
   onSaveCalories,
   onSaveTarget,
 }: LogDietCardProps) {
+  const calories = log[selectedDate]
+  const dateLabel = formatDateLabel(selectedDate)
   const fileInput = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState('')
   const [progress, setProgress] = useState<number | null>(null)
@@ -68,10 +74,12 @@ export default function LogDietCard({
     setMessage('')
     setProgress(0)
     try {
-      const result = parseCalories(await readScreenshot(file, setProgress))
+      const text = await readScreenshot(file, setProgress)
+      const result = parseCalories(text)
       if (result) {
         setScanDraft(String(result.total))
-        setScan({ iso: selectedDate, dateLabel, previous: calories, result })
+        const messageIso = parseMessageDate(text, todayIso)
+        setScan({ iso: messageIso ?? selectedDate, selectedIso: selectedDate, messageIso, result })
       } else {
         setMessage('No calories found in that screenshot. Try another, or type them in.')
       }
@@ -86,6 +94,13 @@ export default function LogDietCard({
   const draftCalories = parseCalorieInput(draft)
   const scanCalories = parseCalorieInput(scanDraft)
   const targetCalories = parseCalorieInput(targetDraft ?? '')
+  const scanPrevious = scan ? log[scan.iso] : undefined
+  const scanItemSum = scan ? sumItems(scan.result.items) : 0
+  // Stated totals are often rounded, so only a clear gap is worth flagging.
+  const isScanMismatch =
+    scan !== null &&
+    scan.result.items.length > 1 &&
+    Math.abs(scanItemSum - scan.result.total) > scan.result.total * 0.05
   const isReading = progress !== null
 
   let status = 'Set a target to colour your calendar and start a streak.'
@@ -151,8 +166,23 @@ export default function LogDietCard({
       {scan ? (
         <DietDialog title="Is this right?" onClose={() => setScan(null)}>
           <p className="muted">
-            {RULE_TEXT[scan.result.rule]} Correct the number if needed, then log it for {scan.dateLabel}.
+            {RULE_TEXT[scan.result.rule]} Correct the number if needed.
           </p>
+          <p className="scan-date">
+            Logging to <strong>{formatDateLabel(scan.iso)}</strong>
+            {scan.iso === scan.messageIso ? ', the date in the screenshot.' : '.'}
+          </p>
+          {scan.messageIso !== null && scan.messageIso !== scan.selectedIso ? (
+            <button
+              type="button"
+              className="ghost scan-date-switch"
+              onClick={() =>
+                setScan({ ...scan, iso: scan.iso === scan.messageIso ? scan.selectedIso : scan.messageIso! })
+              }
+            >
+              Use {formatDateLabel(scan.iso === scan.messageIso ? scan.selectedIso : scan.messageIso)} instead
+            </button>
+          ) : null}
           {scan.result.items.length > 0 ? (
             <ul className="scan-items">
               {scan.result.items.map((item, index) => (
@@ -164,8 +194,13 @@ export default function LogDietCard({
             </ul>
           ) : null}
           <CalorieStepper value={scanDraft} onChange={setScanDraft} label="Total calories" />
-          {scan.previous !== undefined ? (
-            <p className="muted">This replaces the {format(scan.previous)} kcal already logged.</p>
+          {isScanMismatch ? (
+            <p className="scan-warning">
+              The items add up to {format(scanItemSum)} kcal, which doesn't match. Please check the total.
+            </p>
+          ) : null}
+          {scanPrevious !== undefined ? (
+            <p className="muted">This replaces the {format(scanPrevious)} kcal already logged.</p>
           ) : null}
           <div className="dialog-actions">
             <button type="button" className="ghost" onClick={() => setScan(null)}>

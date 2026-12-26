@@ -51,6 +51,8 @@
 - `src/components/AnalyseModeView.tsx` + `ConsistencyChart.tsx` charts
 - `src/diet/readScreenshot.ts` image clean-up and Tesseract OCR (language data in `public/ocr/`)
 - `src/diet/parseCalories.ts` rules that turn OCR text into a total
+- `src/diet/parseTable.ts` reads the Item / kcal / Protein table and Calories summary box
+- `src/diet/parseDate.ts` finds the day a screenshot is for
 - `src/diet/dietStreak.ts`, `src/diet/dietStore.ts` streak logic and Firestore access
 - `src/train/` coach mode only; not reachable from the nav
 

@@ -1119,6 +1119,22 @@ p {
   overflow-y: auto;
 }
 
+.scan-date,
+.scan-warning {
+  font-size: 0.9rem;
+  color: var(--ink-900);
+}
+
+.scan-date-switch {
+  justify-self: start;
+}
+
+.scan-warning {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(var(--cadax-orange) / 0.25);
+}
+
 .scan-items {
   margin: 0;
   padding: 0;

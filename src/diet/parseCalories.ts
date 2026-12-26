@@ -1,7 +1,10 @@
+import { parseTable } from './parseTable.ts'
+
 /**
  * Turns the OCR text of a food message into a calorie total.
  *
- * Rules, in order:
+ * A table with a kcal column is read by parseTable; its stated total is used, or the sum of
+ * its rows when no total is visible. Any other message follows these rules, in order:
  * 1. Targets, remaining and burned calories are ignored, as is "per 100 g" info.
  * 2. "1,850 / 2,000 kcal" counts as 1,850. A range such as "300-350 kcal" counts as its midpoint.
  * 3. If the message states a total, that total is used (the last one, if it is restated).
@@ -156,7 +159,26 @@ const dropItemsAlreadyInMeal = (entries: Entry[]) => {
   return kept
 }
 
+export const sumItems = (items: CalorieItem[]) => items.reduce((total, item) => total + item.calories, 0)
+
+const parseTableTotal = (text: string): CalorieParseResult | null => {
+  const table = parseTable(text)
+  if (!table) return null
+  const { items, statedTotals } = table
+  const itemSum = sumItems(items)
+  if (statedTotals.length === 0) return { total: itemSum, rule: 'items', items }
+  // If the box and the Total row disagree, one was misread: trust the one nearer the items.
+  const total =
+    items.length === 0
+      ? statedTotals[0]
+      : statedTotals.reduce((best, next) => (Math.abs(next - itemSum) < Math.abs(best - itemSum) ? next : best))
+  return { total, rule: 'total', items }
+}
+
 export const parseCalories = (text: string): CalorieParseResult | null => {
+  const fromTable = parseTableTotal(repairDigits(text))
+  if (fromTable) return fromTable
+
   const entries = readEntries(text)
   if (entries.length === 0) return null
 

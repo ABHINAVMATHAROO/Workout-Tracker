@@ -550,8 +550,9 @@ export default function App() {
             user ? (
               <LogDietCard
                 selectedDate={selectedDate}
-                dateLabel={formatShortDate(parseIsoDate(selectedDate))}
-                calories={diet.log[selectedDate]}
+                todayIso={formatLocalIsoDate(today)}
+                formatDateLabel={(iso) => formatShortDate(parseIsoDate(iso))}
+                log={diet.log}
                 target={diet.target}
                 onSaveCalories={(iso, calories) => saveCalories(user.uid, iso, calories)}
                 onSaveTarget={(target) => saveDietTarget(user.uid, target)}

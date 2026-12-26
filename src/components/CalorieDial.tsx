@@ -5,6 +5,8 @@ type CalorieDialProps = {
   /** An unlogged day shows its starting value greyed out. */
   isLogged: boolean
   label: string
+  /** Called with the value under the needle while turning, and null if a turn is undone. */
+  onTurn: (calories: number | null) => void
   /** Called once the dial comes to rest. Resolves to false if the value was not saved. */
   onCommit: (calories: number) => Promise<boolean>
 }
@@ -39,11 +41,12 @@ type Drag = {
 const clamp = (calories: number) => Math.max(MIN, Math.min(MAX, calories))
 const snap = (calories: number) => clamp(Math.round(calories / STEP) * STEP)
 
-export default function CalorieDial({ value, isLogged, label, onCommit }: CalorieDialProps) {
+export default function CalorieDial({ value, isLogged, label, onTurn, onCommit }: CalorieDialProps) {
   const [position, setPosition] = useState(value)
   const positionRef = useRef(value)
   const valueRef = useRef(value)
   const commitRef = useRef(onCommit)
+  const turnRef = useRef(onTurn)
   /** True from the first movement until the value is handed to onCommit. */
   const isTurning = useRef(false)
   const drag = useRef<Drag | null>(null)
@@ -53,10 +56,12 @@ export default function CalorieDial({ value, isLogged, label, onCommit }: Calori
   const moveTo = useCallback((next: number) => {
     positionRef.current = next
     setPosition(next)
+    if (isTurning.current) turnRef.current(snap(next))
   }, [])
 
   useEffect(() => {
     commitRef.current = onCommit
+    turnRef.current = onTurn
   })
 
   useEffect(() => {
@@ -70,7 +75,10 @@ export default function CalorieDial({ value, isLogged, label, onCommit }: Calori
     if (!isTurning.current) return
     isTurning.current = false
     const isSaved = await commitRef.current(snap(positionRef.current))
-    if (!isSaved && !isTurning.current) moveTo(valueRef.current)
+    if (!isSaved && !isTurning.current) {
+      moveTo(valueRef.current)
+      turnRef.current(null)
+    }
   }, [moveTo])
 
   // Changing day or tab right after a turn must not lose it.
@@ -142,6 +150,7 @@ export default function CalorieDial({ value, isLogged, label, onCommit }: Calori
     if (event.type === 'pointercancel') {
       isTurning.current = current.wasTurning
       moveTo(current.startPosition)
+      if (!isTurning.current) onTurn(null)
     }
     if (!isTurning.current) return
     const isFlick = event.type === 'pointerup' && event.timeStamp - current.time < 60

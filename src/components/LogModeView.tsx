@@ -7,9 +7,9 @@ type LogModeViewProps = {
   weekDates: Date[]
   today: Date
   selectedDate: string
-  daysWorked: number
   workoutDateSet: Set<string>
   dietDateSet: Set<string>
+  deficitDateSet: Set<string>
   dietCard: ReactNode
   formatWeekday: (date: Date) => string
   formatLocalIsoDate: (date: Date) => string
@@ -30,9 +30,9 @@ export default function LogModeView({
   weekDates,
   today,
   selectedDate,
-  daysWorked,
   workoutDateSet,
   dietDateSet,
+  deficitDateSet,
   dietCard,
   formatWeekday,
   formatLocalIsoDate,
@@ -54,9 +54,9 @@ export default function LogModeView({
         weekDates={weekDates}
         today={today}
         selectedDate={selectedDate}
-        daysWorked={daysWorked}
         workoutDateSet={workoutDateSet}
         dietDateSet={dietDateSet}
+        deficitDateSet={deficitDateSet}
         formatWeekday={formatWeekday}
         formatLocalIsoDate={formatLocalIsoDate}
         onSelectDate={onSelectDate}

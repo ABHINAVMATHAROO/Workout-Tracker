@@ -24,6 +24,7 @@ import LogDietCard from './components/LogDietCard'
 import AnalyseModeView from './components/AnalyseModeView'
 import TargetsCard from './components/TargetsCard'
 import { calculateDietStreak, isOnTarget } from './diet/dietStreak'
+import { getNetCalories } from './diet/netCalories'
 import {
   DEFAULT_USER_DATA,
   saveCalories,
@@ -226,19 +227,12 @@ export default function App() {
     return `${percent.toFixed(2)}%`
   }, [today, workouts])
 
-  const workoutsThisWeekSet = useMemo(() => {
-    const set = new Set<string>()
-    workoutsThisWeek.forEach((workout) => set.add(workout.date))
-    return set
-  }, [workoutsThisWeek])
-
   const workoutDateSet = useMemo(() => {
     const set = new Set<string>()
     workouts.forEach((workout) => set.add(workout.date))
     return set
   }, [workouts])
 
-  const daysWorked = workoutsThisWeekSet.size
   const { currentWorkoutStreak, bestWorkoutStreak, bestGoalStreak } =
     useMemo(() => calculateStreaks(workouts, goalDays, today), [workouts, goalDays, today])
   const bestWorkoutDisplay = bestWorkoutStreak
@@ -305,9 +299,15 @@ export default function App() {
   }, [weekStart, workouts])
 
   const dietDates = useMemo(() => Array.from({ length: 8 }, (_, idx) => addDays(today, idx - 7)), [today])
-  const dietDateSet = useMemo(
-    () => new Set(Object.keys(dietLog).filter((iso) => isOnTarget(dietLog[iso], dietTarget))),
-    [dietLog, dietTarget]
+  const dietDateSet = useMemo(() => new Set(Object.keys(dietLog)), [dietLog])
+  const deficitDateSet = useMemo(
+    () =>
+      new Set(
+        Object.keys(dietLog).filter((iso) =>
+          isOnTarget(getNetCalories(dietLog[iso], workoutDateSet.has(iso)), netTarget)
+        )
+      ),
+    [dietLog, netTarget, workoutDateSet]
   )
   const dietStreak = useMemo(
     () => calculateDietStreak(dietLog, dietTarget, formatLocalIsoDate(today)),
@@ -553,9 +553,9 @@ export default function App() {
           weekDates={weekDates}
           today={today}
           selectedDate={selectedDate}
-          daysWorked={daysWorked}
           workoutDateSet={workoutDateSet}
           dietDateSet={dietDateSet}
+          deficitDateSet={deficitDateSet}
           dietCard={
             user ? (
               <LogDietCard

@@ -3,6 +3,7 @@ import CalorieDial from './CalorieDial'
 import CalorieStepper, { parseCalorieInput } from './CalorieStepper'
 import DietDialog from './DietDialog'
 import type { DietLog } from '../diet/dietStreak'
+import { getIntakeTitle } from '../diet/intakeTitle'
 import { parseCalories, sumItems, type CalorieParseResult } from '../diet/parseCalories'
 import { parseMessageDate } from '../diet/parseDate'
 import { readScreenshot } from '../diet/readScreenshot'
@@ -46,10 +47,13 @@ export default function LogDietCard({
   const fileInput = useRef<HTMLInputElement>(null)
   const [progress, setProgress] = useState<number | null>(null)
   const [message, setMessage] = useState('')
+  /** Value under the needle, until it shows up in the log. */
+  const [turning, setTurning] = useState<number | null>(null)
   const [scan, setScan] = useState<Scan | null>(null)
   const [scanDraft, setScanDraft] = useState('')
 
   useEffect(() => setMessage(''), [selectedDate])
+  useEffect(() => setTurning(null), [selectedDate, calories])
 
   const save = async (action: Promise<void>) => {
     setMessage('')
@@ -97,11 +101,15 @@ export default function LogDietCard({
     Math.abs(scanItemSum - scan.result.total) > scan.result.total * 0.05
   const isReading = progress !== null
 
+  const shownCalories = turning ?? calories
+
   return (
     <section className="card log-diet-card">
       <div className="section-head section-head-inline">
         <div className="section-title">
-          <h2 className="section-title-nowrap">Log Diet</h2>
+          <h2 className="section-title-nowrap">
+            {shownCalories === undefined ? 'Log diet' : getIntakeTitle(shownCalories)}
+          </h2>
         </div>
         <div className="chip-grid">
           <span className="pill pill-remaining">{dateLabel}</span>
@@ -113,6 +121,7 @@ export default function LogDietCard({
         value={calories ?? DIAL_START}
         isLogged={calories !== undefined}
         label={`Calories for ${dateLabel}`}
+        onTurn={setTurning}
         onCommit={(next) => save(onSaveCalories(selectedDate, next))}
       />
 

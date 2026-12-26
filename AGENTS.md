@@ -17,7 +17,8 @@
 - Interactive muscle map component that toggles groups on click.
 - Muscle map highlight is based on "worked this week."
 - Log Diet card: rotary dial (starts at 1,200 kcal, logs when it comes to rest), screenshot upload with a confirm step.
-- Calendar days logged at or under target are orange; days with a workout too are split green/orange.
+- Calendar days: green circle for a workout, yellow ring for calories logged, yellow circle for a deficit (net at or under the net target), with a green ring if there was also a workout.
+- The Log Diet title follows the calories (`src/diet/intakeTitle.ts`), live while the dial turns.
 - Diet streak: consecutive days logged at or under target. The current target applies to all past days.
 
 ## Data Model (Firestore)

@@ -17,8 +17,12 @@ import { calculateStreaks } from './streakCalculator'
 import AuthScreen from './AuthScreen'
 import { type HyperspeedOptions } from './hyperspeed/background'
 import StreakCard from './components/StreakCard'
-import FloatingModeNav from './components/FloatingModeNav'
+import FloatingModeNav, { type AppMode } from './components/FloatingModeNav'
 import LogModeView from './components/LogModeView'
+import LogDietCard from './components/LogDietCard'
+import AnalyseModeView from './components/AnalyseModeView'
+import { calculateDietStreak, isOnTarget } from './diet/dietStreak'
+import { saveCalories, saveDietTarget, watchDiet, type DietData } from './diet/dietStore'
 
 const MUSCLE_CATEGORIES = {
   Push: ['Chest', 'Triceps', 'Shoulder'],
@@ -153,7 +157,8 @@ const signInWithGoogle = async (setAuthStatus: (status: AuthStatus) => void) => 
   await signInWithPopup(auth, googleProvider)
 }
 
-const TrainModeView = lazy(() => import('./train/TrainModeView'))
+const EMPTY_DIET: DietData = { log: {}, target: null }
+
 const CoachModeView = lazy(() => import('./train/CoachModeView'))
 
 export default function App() {
@@ -164,9 +169,9 @@ export default function App() {
   }, [])
 
   const [goalDays, setGoalDays] = useState(4)
-  const [appMode, setAppMode] = useState<'log' | 'train' | 'coach'>('log')
-  const [isTrainFocusMode, setIsTrainFocusMode] = useState(false)
+  const [appMode, setAppMode] = useState<AppMode>('log')
   const [workouts, setWorkouts] = useState<Workout[]>([])
+  const [diet, setDiet] = useState<DietData>(EMPTY_DIET)
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
   const [pendingProfile, setPendingProfile] = useState<User | null>(null)
@@ -287,14 +292,15 @@ export default function App() {
     })
   }, [weekStart, workouts])
 
-  const historyMax = 7
-
-
-  useEffect(() => {
-    if (appMode !== 'train') {
-      setIsTrainFocusMode(false)
-    }
-  }, [appMode])
+  const dietDates = useMemo(() => Array.from({ length: 8 }, (_, idx) => addDays(today, idx - 7)), [today])
+  const dietDateSet = useMemo(
+    () => new Set(Object.keys(diet.log).filter((iso) => isOnTarget(diet.log[iso], diet.target))),
+    [diet]
+  )
+  const dietStreak = useMemo(
+    () => calculateDietStreak(diet.log, diet.target, formatLocalIsoDate(today)),
+    [diet, today]
+  )
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
@@ -302,6 +308,7 @@ export default function App() {
       if (!nextUser) {
         setAuthStatus('signed-out')
         setWorkouts([])
+        setDiet(EMPTY_DIET)
         setProfileData(null)
         return
       }
@@ -342,6 +349,13 @@ export default function App() {
         .map((data) => ({ date: data.date, muscleGroups: data.muscleGroups ?? [] }))
       setWorkouts(next)
     })
+  }, [authStatus, user])
+
+  useEffect(() => {
+    if (!user || authStatus !== 'ready') {
+      return undefined
+    }
+    return watchDiet(user.uid, setDiet)
   }, [authStatus, user])
 
   useEffect(() => {
@@ -408,15 +422,21 @@ export default function App() {
       return
     }
 
-    await setDoc(doc(db, 'users', pendingProfile.uid), {
-      userId: pendingProfile.uid,
-      email: pendingProfile.email ?? '',
-      name: pendingProfile.displayName ?? '',
-      photoUrl: pendingProfile.photoURL ?? '',
-      bestWorkoutStreakWeeks: 0,
-      bestGoalStreakWeeks: 0,
-      createdAt: serverTimestamp(),
-    })
+    // Merge: this screen also appears when an existing profile fails to load,
+    // and a plain write would then erase that user's diet log.
+    await setDoc(
+      doc(db, 'users', pendingProfile.uid),
+      {
+        userId: pendingProfile.uid,
+        email: pendingProfile.email ?? '',
+        name: pendingProfile.displayName ?? '',
+        photoUrl: pendingProfile.photoURL ?? '',
+        bestWorkoutStreakWeeks: 0,
+        bestGoalStreakWeeks: 0,
+        createdAt: serverTimestamp(),
+      },
+      { merge: true }
+    )
     setProfileData({ bestWorkoutStreakWeeks: 0, bestGoalStreakWeeks: 0 })
     setPendingProfile(null)
     setAuthStatus('ready')
@@ -495,28 +515,28 @@ export default function App() {
   return (
     <>
     <div className="app">
-      {!(appMode === 'train' && isTrainFocusMode) ? (
-        <header className="hero">
-          <div>
-            <p className="eyebrow">
-              {user?.displayName ? `Hi, ${user.displayName}` : 'Weekly focus'}
-            </p>
-            <h1 className="brand">
-              <img
-                className="brand-mark"
-                src={`${import.meta.env.BASE_URL}cadax.svg`}
-                alt=""
-              />
-              CADAX
-            </h1>
-            <p className="subhead">{formatRange(weekStart, addDays(weekStart, 6))}</p>
-          </div>
-          <StreakCard
-            currentWorkoutStreak={currentWorkoutStreak}
-            bestWorkoutStreak={bestWorkoutDisplay}
-          />
-        </header>
-      ) : null}
+      <header className="hero">
+        <div>
+          <p className="eyebrow">
+            {user?.displayName ? `Hi, ${user.displayName}` : 'Weekly focus'}
+          </p>
+          <h1 className="brand">
+            <img
+              className="brand-mark"
+              src={`${import.meta.env.BASE_URL}cadax.svg`}
+              alt=""
+            />
+            CADAX
+          </h1>
+          <p className="subhead">{formatRange(weekStart, addDays(weekStart, 6))}</p>
+        </div>
+        <StreakCard
+          currentWorkoutStreak={currentWorkoutStreak}
+          bestWorkoutStreak={bestWorkoutDisplay}
+          currentDietStreak={dietStreak.current}
+          bestDietStreak={dietStreak.best}
+        />
+      </header>
 
       {appMode === 'log' ? (
         <LogModeView
@@ -525,6 +545,20 @@ export default function App() {
           selectedDate={selectedDate}
           daysWorked={daysWorked}
           workoutDateSet={workoutDateSet}
+          dietDateSet={dietDateSet}
+          dietCard={
+            user ? (
+              <LogDietCard
+                selectedDate={selectedDate}
+                todayIso={formatLocalIsoDate(today)}
+                formatDateLabel={(iso) => formatShortDate(parseIsoDate(iso))}
+                log={diet.log}
+                target={diet.target}
+                onSaveCalories={(iso, calories) => saveCalories(user.uid, iso, calories)}
+                onSaveTarget={(target) => saveDietTarget(user.uid, target)}
+              />
+            ) : null
+          }
           formatWeekday={formatWeekday}
           formatLocalIsoDate={formatLocalIsoDate}
           onSelectDate={setSelectedDate}
@@ -553,25 +587,19 @@ export default function App() {
           goalDays={goalDays}
           goalBoxCount={goalBoxCount}
           onEditGoal={() => setShowGoalDialog(true)}
-          historyWeeks={historyWeeks}
-          historyMax={historyMax}
           currentMonthLabel={currentMonthLabel}
           monthlyWorkoutTimePercentLabel={monthlyWorkoutTimePercentLabel}
         />
-      ) : appMode === 'train' ? (
-        <Suspense
-          fallback={
-            <section className="card">
-              <p className="muted">Loading train mode...</p>
-            </section>
-          }
-        >
-          <TrainModeView
-            userId={user?.uid ?? null}
-            userName={user?.displayName ?? null}
-            onFocusModeChange={setIsTrainFocusMode}
-          />
-        </Suspense>
+      ) : appMode === 'analyse' ? (
+        <AnalyseModeView
+          historyWeeks={historyWeeks}
+          goalDays={goalDays}
+          dietDates={dietDates}
+          dietLog={diet.log}
+          dietTarget={diet.target}
+          formatShortDate={formatShortDate}
+          formatLocalIsoDate={formatLocalIsoDate}
+        />
       ) : (
         <Suspense
           fallback={

@@ -1,6 +1,8 @@
+export type AppMode = 'log' | 'analyse' | 'coach'
+
 type FloatingModeNavProps = {
-  mode: 'log' | 'train' | 'coach'
-  onChangeMode: (mode: 'log' | 'train' | 'coach') => void
+  mode: AppMode
+  onChangeMode: (mode: AppMode) => void
 }
 
 export default function FloatingModeNav({ mode, onChangeMode }: FloatingModeNavProps) {
@@ -16,11 +18,11 @@ export default function FloatingModeNav({ mode, onChangeMode }: FloatingModeNavP
       </button>
       <button
         type="button"
-        className={`floating-mode-btn mode-train ${mode === 'train' ? 'is-active' : ''}`}
-        onClick={() => onChangeMode('train')}
-        aria-pressed={mode === 'train'}
+        className={`floating-mode-btn mode-analyse ${mode === 'analyse' ? 'is-active' : ''}`}
+        onClick={() => onChangeMode('analyse')}
+        aria-pressed={mode === 'analyse'}
       >
-        Train
+        Analyse
       </button>
     </nav>
   )

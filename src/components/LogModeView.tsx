@@ -3,14 +3,7 @@ import SelectDayCard from './SelectDayCard'
 import LogWorkoutCard from './LogWorkoutCard'
 import WorkoutDetailsCard from './WorkoutDetailsCard'
 import ThisWeekCard from './ThisWeekCard'
-import WorkoutHistoryCard from './WorkoutHistoryCard'
 import MonthlyWorkoutTimeBlurb from './MonthlyWorkoutTimeBlurb'
-
-type HistoryWeek = {
-  start: Date
-  count: number
-  isCurrent: boolean
-}
 
 type LogModeViewProps = {
   weekDates: Date[]
@@ -18,6 +11,8 @@ type LogModeViewProps = {
   selectedDate: string
   daysWorked: number
   workoutDateSet: Set<string>
+  dietDateSet: Set<string>
+  dietCard: ReactNode
   formatWeekday: (date: Date) => string
   formatLocalIsoDate: (date: Date) => string
   onSelectDate: (iso: string) => void
@@ -36,8 +31,6 @@ type LogModeViewProps = {
   goalDays: number
   goalBoxCount: number
   onEditGoal: () => void
-  historyWeeks: HistoryWeek[]
-  historyMax: number
   currentMonthLabel: string
   monthlyWorkoutTimePercentLabel: string
 }
@@ -48,6 +41,8 @@ export default function LogModeView({
   selectedDate,
   daysWorked,
   workoutDateSet,
+  dietDateSet,
+  dietCard,
   formatWeekday,
   formatLocalIsoDate,
   onSelectDate,
@@ -66,8 +61,6 @@ export default function LogModeView({
   goalDays,
   goalBoxCount,
   onEditGoal,
-  historyWeeks,
-  historyMax,
   currentMonthLabel,
   monthlyWorkoutTimePercentLabel,
 }: LogModeViewProps) {
@@ -84,10 +77,13 @@ export default function LogModeView({
         selectedDate={selectedDate}
         daysWorked={daysWorked}
         workoutDateSet={workoutDateSet}
+        dietDateSet={dietDateSet}
         formatWeekday={formatWeekday}
         formatLocalIsoDate={formatLocalIsoDate}
         onSelectDate={onSelectDate}
       />
+
+      {dietCard}
 
       <LogWorkoutCard
         showAllMuscleHighlights={showAllMuscleHighlights}
@@ -120,14 +116,6 @@ export default function LogModeView({
         goalDays={goalDays}
         goalBoxCount={goalBoxCount}
         onEditGoal={onEditGoal}
-      />
-
-      <WorkoutHistoryCard
-        historyWeeks={historyWeeks}
-        historyMax={historyMax}
-        goalDays={goalDays}
-        formatShortDate={formatShortDate}
-        formatLocalIsoDate={formatLocalIsoDate}
       />
     </>
   )

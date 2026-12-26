@@ -788,14 +788,15 @@ p {
 /*
  * Day styles, built from an outer ring, an inner ring, a fill and a glow.
  * Workout: green ring. Calories logged: yellow ring. Both: yellow ring, green ring inside.
- * Deficit is the only fill: yellow, with the same rings. Selecting a day adds a blue outer
+ * Deficit is the only fill: yellow with a yellow ring, workout or not. Selecting a day adds a blue outer
  * ring, except on days with calories logged.
  */
 .month-day-circle:is(.has-workout, .has-diet, .selected) {
   --inner-ring: transparent;
-  border-color: transparent;
+  /* The border is part of the inner ring, so the two rings touch. */
+  border-color: var(--inner-ring);
   box-shadow:
-    inset 0 0 0 2px var(--inner-ring),
+    inset 0 0 0 1px var(--inner-ring),
     0 0 0 2px rgb(var(--ring)),
     0 0 18px rgb(var(--ring) / 0.55);
 }
@@ -812,7 +813,7 @@ p {
   --ring: var(--cadax-orange);
 }
 
-.month-day-circle.has-workout:is(.selected, .has-diet) {
+.month-day-circle.has-workout:is(.selected, .has-diet):not(.has-deficit) {
   --inner-ring: rgb(var(--cadax-green-light));
 }
 

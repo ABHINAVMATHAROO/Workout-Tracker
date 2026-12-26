@@ -787,7 +787,7 @@ p {
 
 /*
  * Day styles, each with a soft glow. Green fill: workout. Yellow ring: calories logged.
- * Yellow fill: deficit, with a green ring if there was a workout too. The blue selection
+ * Yellow fill: deficit, with a solid yellow ring if there was a workout too. The blue selection
  * glow only shows on days without calories logged.
  */
 .month-day-circle.has-workout {
@@ -825,8 +825,8 @@ p {
 
 .month-day-circle.has-deficit.has-workout {
   box-shadow:
-    0 0 0 2px rgb(var(--cadax-green-light)),
-    0 0 18px rgb(var(--cadax-green-light) / 0.58);
+    0 0 0 2px rgb(var(--cadax-orange)),
+    0 0 18px rgb(var(--cadax-orange) / 0.5);
 }
 
 .month-day-circle.today .month-day-label {

@@ -23,7 +23,7 @@ import LogModeView from './components/LogModeView'
 import LogDietCard from './components/LogDietCard'
 import AnalyseModeView from './components/AnalyseModeView'
 import { calculateDietStreak, isOnTarget } from './diet/dietStreak'
-import { saveCalories, saveDietTarget, watchDiet, type DietData } from './diet/dietStore'
+import { DEFAULT_DIET_TARGET, saveCalories, saveDietTarget, watchDiet, type DietData } from './diet/dietStore'
 
 const MUSCLE_CATEGORIES = {
   Push: ['Chest', 'Triceps', 'Shoulder'],
@@ -158,7 +158,7 @@ const signInWithGoogle = async (setAuthStatus: (status: AuthStatus) => void) => 
   await signInWithPopup(auth, googleProvider)
 }
 
-const EMPTY_DIET: DietData = { log: {}, target: null }
+const EMPTY_DIET: DietData = { log: {}, target: DEFAULT_DIET_TARGET }
 
 const CoachModeView = lazy(() => import('./train/CoachModeView'))
 

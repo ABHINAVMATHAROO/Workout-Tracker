@@ -15,7 +15,7 @@
 - Weekly roll-up that lists groups hit with counts.
 - Interactive muscle map component that toggles groups on click.
 - Muscle map highlight is based on "worked this week."
-- Log Diet card: calorie stepper, screenshot upload with a confirm step, daily target.
+- Log Diet card: rotary dial (starts at 1,200 kcal, logs when it comes to rest), screenshot upload with a confirm step, daily target (default 1,800).
 - Calendar days logged at or under target are orange; days with a workout too are split green/orange.
 - Diet streak: consecutive days logged at or under target. The current target applies to all past days.
 
@@ -47,6 +47,7 @@
 - `src/firebase.ts` Firebase config and providers
 - `src/MuscleMapSvg.tsx` interactive SVG muscle map with event delegation
 - `src/styles.css` global styles and muscle map highlighting styles
+- `src/components/CalorieDial.tsx` rotary dial
 - `src/components/LogDietCard.tsx` calorie entry, upload and target UI
 - `src/components/AnalyseModeView.tsx` + `ConsistencyChart.tsx` charts
 - `src/diet/readScreenshot.ts` image clean-up and Tesseract OCR (language data in `public/ocr/`)

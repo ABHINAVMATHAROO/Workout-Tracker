@@ -562,6 +562,28 @@ p {
   gap: 14px;
 }
 
+.month-grid-from-prev {
+  animation: month-from-top 240ms ease-out;
+}
+
+.month-grid-from-next {
+  animation: month-from-bottom 240ms ease-out;
+}
+
+@keyframes month-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes month-from-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
 .week-nav-btn {
   width: 18px;
   height: 18px;
@@ -974,7 +996,100 @@ p {
 /* Log Diet card (LogDietCard, CalorieStepper) */
 .log-diet-entry {
   display: flex;
+  align-items: center;
   gap: 12px;
+}
+
+.log-diet-upload {
+  flex: 0 0 48px;
+  height: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-700);
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.log-diet-upload svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Horizontal rotary dial (CalorieDial) */
+.calorie-dial {
+  flex: 1;
+  min-width: 0;
+  max-width: 420px;
+  margin: 0 auto;
+  border-radius: 16px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.calorie-dial:active {
+  cursor: grabbing;
+}
+
+.calorie-dial:focus {
+  outline: none;
+}
+
+.calorie-dial:focus-visible {
+  outline: 2px solid rgb(var(--cadax-blue-light));
+  outline-offset: 4px;
+}
+
+.calorie-dial-value {
+  text-align: center;
+  font-size: 2.2rem;
+  font-weight: 700;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-900);
+}
+
+.calorie-dial-value span {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--ink-500);
+}
+
+.calorie-dial svg {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.calorie-dial line {
+  stroke: var(--ink-500);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.calorie-dial line.is-major {
+  stroke: var(--ink-900);
+  stroke-width: 1.5;
+}
+
+.calorie-dial line.calorie-dial-needle {
+  stroke: rgb(var(--cadax-orange));
+  stroke-width: 3;
+}
+
+.calorie-dial text {
+  text-anchor: middle;
+  font-size: 9px;
+  fill: var(--ink-500);
 }
 
 .calorie-stepper {
@@ -1029,16 +1144,27 @@ p {
 
 .log-diet-status {
   margin: 12px 0;
+  text-align: center;
   font-size: 0.85rem;
 }
 
 .log-diet-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+}
+
+.log-diet-actions button:first-child {
+  grid-column: 2;
+}
+
+.log-diet-actions .log-diet-clear {
+  justify-self: end;
+  border-color: transparent;
+  padding-right: 0;
 }
 
 .log-diet-message:not(:empty) {
+  text-align: center;
   margin-top: 12px;
   font-size: 0.85rem;
   color: var(--ink-900);

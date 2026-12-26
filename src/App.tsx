@@ -519,9 +519,9 @@ export default function App() {
     <>
     <div className="app">
       <header className="hero">
-        <div>
+        <div className="hero-intro">
           <p className="eyebrow">
-            {user?.displayName ? `Hi, ${user.displayName}` : 'Weekly focus'}
+            {user?.displayName ? `Hi, ${user.displayName.split(' ')[0]}` : 'Weekly focus'}
           </p>
           <h1 className="brand">
             <img

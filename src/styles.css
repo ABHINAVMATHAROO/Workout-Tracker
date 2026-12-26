@@ -315,15 +315,29 @@ p {
 }
 /* Monthly workout time, beside the brand in the header (MonthlyWorkoutTimeBlurb) */
 .monthly-workout-blurb {
-  align-self: center;
-  max-width: 19ch;
-  text-align: right;
-  text-wrap: balance;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  white-space: nowrap;
   color: #ffffff;
-  font-size: clamp(1rem, 4.4vw, 1.5rem);
+  font-size: clamp(1.1rem, 5.6vw, 2rem);
   font-weight: 600;
-  line-height: 1.25;
+  line-height: 1;
   letter-spacing: -0.01em;
+}
+
+/* Greeting, brand and dates: gives way to the text beside it (App header) */
+.hero-intro {
+  min-width: 0;
+}
+
+.hero-intro .eyebrow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .monthly-workout-percent {

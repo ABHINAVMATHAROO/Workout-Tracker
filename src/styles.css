@@ -783,9 +783,13 @@ p {
 
 .month-day-circle:hover:not(:disabled) {
   transform: translateY(-1px);
-  box-shadow: 0 8px 16px rgba(17, 20, 37, 0.12);
 }
 
+/*
+ * Day styles, each with a soft glow. Green fill: workout. Yellow ring: calories logged.
+ * Yellow fill: deficit, with a green ring if there was a workout too. The blue selection
+ * glow only shows on days without calories logged.
+ */
 .month-day-circle.has-workout {
   background: rgb(var(--cadax-green-light) / 0.5);
   border-color: rgb(var(--cadax-green-light) / 0.2);
@@ -794,42 +798,43 @@ p {
     0 0 18px rgb(var(--cadax-green-light) / 0.58);
 }
 
-.month-day-circle.today {
-  background: rgb(var(--cadax-green-light) / 0.5);
-  border-color: rgb(var(--cadax-green-light) / 0.2);
-}
-
 .month-day-circle.selected {
-  background: rgb(var(--cadax-blue-light) / 0.2);
   border-color: rgb(var(--cadax-blue-light) / 0.2);
   box-shadow:
     0 0 0 1px rgb(var(--cadax-blue-light) / 0.9),
     0 0 18px rgb(var(--cadax-blue-light) / 0.62);
 }
 
-/* Calories logged within target. A day with a workout too is split green and orange. */
-.month-day-circle.has-diet {
-  background: rgb(var(--cadax-orange) / 0.6);
-  border-color: rgb(var(--cadax-orange) / 0.2);
+.month-day-circle.selected:not(.has-workout, .has-diet) {
+  background: rgb(var(--cadax-blue-light) / 0.2);
 }
 
-.month-day-circle.has-diet:not(.selected) {
+.month-day-circle.has-diet {
+  border-color: transparent;
+  box-shadow:
+    0 0 0 2px rgb(var(--cadax-orange)),
+    0 0 18px rgb(var(--cadax-orange) / 0.5);
+}
+
+.month-day-circle.has-deficit {
+  background: rgb(var(--cadax-orange) / 0.6);
   box-shadow:
     0 0 0 1px rgb(var(--cadax-orange) / 0.85),
     0 0 18px rgb(var(--cadax-orange) / 0.5);
 }
 
-.month-day-circle.has-diet.has-workout {
-  background: linear-gradient(
-    135deg,
-    rgb(var(--cadax-green-light) / 0.65) 50%,
-    rgb(var(--cadax-orange) / 0.75) 50%
-  );
-  border-color: transparent;
-  background-origin: border-box;
+.month-day-circle.has-deficit.has-workout {
+  box-shadow:
+    0 0 0 2px rgb(var(--cadax-green-light)),
+    0 0 18px rgb(var(--cadax-green-light) / 0.58);
 }
 
-.month-day-circle.has-diet .month-day-label {
+.month-day-circle.today .month-day-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.month-day-circle:is(.today, .has-workout, .has-diet) .month-day-label {
   color: var(--ink-900);
 }
 
@@ -849,10 +854,6 @@ p {
   font-weight: 600;
   line-height: 1;
   color: rgba(58, 70, 104, 0.58);
-}
-
-.week-day-circle.past .month-day-label {
-  color: rgba(58, 70, 104, 0.55);
 }
 
 @media (min-width: 700px) {
@@ -1476,17 +1477,6 @@ p {
 .pill-today {
   background: rgb(var(--cadax-green-light) / 0.25);
   color: var(--ink-700);
-}
-
-.pill-week {
-  background: rgb(var(--cadax-blue-light) / 0.2);
-  color: var(--ink-700);
-  font-size: var(--toggle-font-size);
-}
-
-.pill-week.active {
-  background: rgb(var(--cadax-blue-light) / 0.35);
-  color: var(--ink-900);
 }
 
 /* WeekToggle control (WeekToggle) */

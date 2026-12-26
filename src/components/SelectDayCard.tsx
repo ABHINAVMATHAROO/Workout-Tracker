@@ -4,9 +4,11 @@ type SelectDayCardProps = {
   weekDates: Date[]
   today: Date
   selectedDate: string
-  daysWorked: number
   workoutDateSet: Set<string>
+  /** Days with calories logged. */
   dietDateSet: Set<string>
+  /** Days whose net calories are within target. */
+  deficitDateSet: Set<string>
   formatWeekday: (date: Date) => string
   formatLocalIsoDate: (date: Date) => string
   onSelectDate: (iso: string) => void
@@ -16,9 +18,9 @@ export default function SelectDayCard({
   weekDates,
   today,
   selectedDate,
-  daysWorked,
   workoutDateSet,
   dietDateSet,
+  deficitDateSet,
   formatWeekday,
   formatLocalIsoDate,
   onSelectDate,
@@ -84,17 +86,6 @@ export default function SelectDayCard({
   )
 
   const displayedMonthYear = useMemo(() => String(displayedMonth.getFullYear()), [displayedMonth])
-
-  const monthWorkouts = useMemo(() => {
-    let count = 0
-    workoutDateSet.forEach((iso) => {
-      const [year, month] = iso.split('-').map(Number)
-      if (year === displayedMonth.getFullYear() && month === displayedMonth.getMonth() + 1) {
-        count += 1
-      }
-    })
-    return count
-  }, [displayedMonth, workoutDateSet])
 
   const openMonthView = () => {
     const [year, month] = selectedDate.split('-').map(Number)
@@ -246,19 +237,6 @@ export default function SelectDayCard({
             <h2 className="section-title-nowrap">{selectedDateLabel}</h2>
           )}
         </div>
-        {viewMode === 'week' ? (
-          <div className="chip-grid">
-            <span className="pill pill-week">
-              {daysWorked} {daysWorked === 1 ? 'workout' : 'workouts'} this week
-            </span>
-          </div>
-        ) : (
-          <div className="chip-grid">
-            <span className="pill pill-week">
-              {monthWorkouts} {monthWorkouts === 1 ? 'workout' : 'workouts'} this month
-            </span>
-          </div>
-        )}
       </div>
 
       {viewMode === 'week' ? (
@@ -290,6 +268,7 @@ export default function SelectDayCard({
                     'week-day-circle',
                     hasWorkout ? 'has-workout' : '',
                     dietDateSet.has(iso) ? 'has-diet' : '',
+                    deficitDateSet.has(iso) ? 'has-deficit' : '',
                     isToday ? 'today' : '',
                     isSelected ? 'selected' : '',
                     isPast ? 'past' : '',
@@ -345,6 +324,7 @@ export default function SelectDayCard({
                     'month-day-circle',
                     hasWorkout ? 'has-workout' : '',
                     dietDateSet.has(iso) ? 'has-diet' : '',
+                    deficitDateSet.has(iso) ? 'has-deficit' : '',
                     isToday ? 'today' : '',
                     isSelected ? 'selected' : '',
                     inDisplayedMonth ? '' : 'outside',

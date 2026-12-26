@@ -13,15 +13,14 @@ type ConsistencyChartProps = {
   title: string
   bars: ConsistencyBar[]
   max: number
-  target: number | null
-  /** Axis labels; any that would sit under the target icon are skipped. */
-  ticks: number[]
+  target: number
 }
 
-export default function ConsistencyChart({ title, bars, max, target, ticks }: ConsistencyChartProps) {
+export default function ConsistencyChart({ title, bars, max, target }: ConsistencyChartProps) {
   const [activeKey, setActiveKey] = useState<string | null>(null)
   const active = bars.find((bar) => bar.key === activeKey) ?? bars[bars.length - 1]
-  const visibleTicks = ticks.filter((tick) => target === null || Math.abs(tick - target) / max > 0.12)
+  // A label that would sit under the target icon is skipped.
+  const visibleTicks = [0, max].filter((tick) => Math.abs(tick - target) / max > 0.12)
 
   return (
     <section className="card consistency-card">
@@ -37,7 +36,7 @@ export default function ConsistencyChart({ title, bars, max, target, ticks }: Co
       </div>
       <div
         className="consistency-chart"
-        style={target === null ? undefined : ({ '--target-line': target / max } as CSSProperties)}
+        style={{ '--target-line': target / max } as CSSProperties}
       >
         <div className="consistency-bars">
           {bars.map((bar) => (
@@ -58,7 +57,7 @@ export default function ConsistencyChart({ title, bars, max, target, ticks }: Co
               <span className="consistency-bar-label">{bar.label}</span>
             </button>
           ))}
-          {target !== null ? <div className="consistency-target" /> : null}
+          <div className="consistency-target" />
         </div>
         <div className="consistency-axis" aria-hidden="true">
           {visibleTicks.map((tick) => (
@@ -66,11 +65,9 @@ export default function ConsistencyChart({ title, bars, max, target, ticks }: Co
               {tick.toLocaleString('en-US')}
             </span>
           ))}
-          {target !== null ? (
-            <span className="consistency-axis-mid">
-              <img className="consistency-axis-target" src={`${import.meta.env.BASE_URL}target.svg`} alt="" />
-            </span>
-          ) : null}
+          <span className="consistency-axis-mid">
+            <img className="consistency-axis-target" src={`${import.meta.env.BASE_URL}target.svg`} alt="" />
+          </span>
         </div>
       </div>
     </section>

@@ -13,7 +13,7 @@ type AnalyseModeViewProps = {
   /** Oldest first, ending today. */
   dietDates: Date[]
   dietLog: DietLog
-  dietTarget: number | null
+  dietTarget: number
   formatShortDate: (date: Date) => string
   formatLocalIsoDate: (date: Date) => string
 }
@@ -44,7 +44,7 @@ export default function AnalyseModeView({
     const key = formatLocalIsoDate(date)
     const label = formatShortDate(date)
     const calories = dietLog[key]
-    const isOver = calories !== undefined && dietTarget !== null && calories > dietTarget
+    const isOver = calories !== undefined && calories > dietTarget
     return {
       key,
       label,
@@ -57,9 +57,9 @@ export default function AnalyseModeView({
     }
   })
 
-  // Headroom above the tallest value, rounded so the half-way tick is a round number too.
-  const dietPeak = Math.max(dietTarget ?? 0, ...dietBars.map((bar) => bar.value), 1000)
-  const dietMax = Math.ceil((dietPeak * 1.1) / 1000) * 1000
+  // Headroom above the tallest value, so the target never sits on the top label.
+  const dietPeak = Math.max(dietTarget, ...dietBars.map((bar) => bar.value))
+  const dietMax = Math.ceil((dietPeak * 1.2) / 500) * 500
 
   return (
     <>
@@ -68,14 +68,12 @@ export default function AnalyseModeView({
         bars={workoutBars}
         max={DAYS_PER_WEEK}
         target={goalDays}
-        ticks={[0, DAYS_PER_WEEK]}
       />
       <ConsistencyChart
         title="Diet"
         bars={dietBars}
         max={dietMax}
         target={dietTarget}
-        ticks={[0, dietMax / 2, dietMax]}
       />
     </>
   )

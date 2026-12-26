@@ -18,11 +18,12 @@ import AuthScreen from './AuthScreen'
 import { type HyperspeedOptions } from './hyperspeed/background'
 import StreakCard from './components/StreakCard'
 import FloatingModeNav, { type AppMode } from './components/FloatingModeNav'
+import MonthlyWorkoutTimeBlurb from './components/MonthlyWorkoutTimeBlurb'
 import LogModeView from './components/LogModeView'
 import LogDietCard from './components/LogDietCard'
 import AnalyseModeView from './components/AnalyseModeView'
 import { calculateDietStreak, isOnTarget } from './diet/dietStreak'
-import { saveCalories, saveDietTarget, watchDiet, type DietData } from './diet/dietStore'
+import { DEFAULT_DIET_TARGET, saveCalories, saveDietTarget, watchDiet, type DietData } from './diet/dietStore'
 
 const MUSCLE_CATEGORIES = {
   Push: ['Chest', 'Triceps', 'Shoulder'],
@@ -157,7 +158,7 @@ const signInWithGoogle = async (setAuthStatus: (status: AuthStatus) => void) => 
   await signInWithPopup(auth, googleProvider)
 }
 
-const EMPTY_DIET: DietData = { log: {}, target: null }
+const EMPTY_DIET: DietData = { log: {}, target: DEFAULT_DIET_TARGET }
 
 const CoachModeView = lazy(() => import('./train/CoachModeView'))
 
@@ -530,11 +531,9 @@ export default function App() {
           </h1>
           <p className="subhead">{formatRange(weekStart, addDays(weekStart, 6))}</p>
         </div>
-        <StreakCard
-          currentWorkoutStreak={currentWorkoutStreak}
-          bestWorkoutStreak={bestWorkoutDisplay}
-          currentDietStreak={dietStreak.current}
-          bestDietStreak={dietStreak.best}
+        <MonthlyWorkoutTimeBlurb
+          monthLabel={currentMonthLabel}
+          percentLabel={monthlyWorkoutTimePercentLabel}
         />
       </header>
 
@@ -587,19 +586,25 @@ export default function App() {
           goalDays={goalDays}
           goalBoxCount={goalBoxCount}
           onEditGoal={() => setShowGoalDialog(true)}
-          currentMonthLabel={currentMonthLabel}
-          monthlyWorkoutTimePercentLabel={monthlyWorkoutTimePercentLabel}
         />
       ) : appMode === 'analyse' ? (
-        <AnalyseModeView
-          historyWeeks={historyWeeks}
-          goalDays={goalDays}
-          dietDates={dietDates}
-          dietLog={diet.log}
-          dietTarget={diet.target}
-          formatShortDate={formatShortDate}
-          formatLocalIsoDate={formatLocalIsoDate}
-        />
+        <>
+          <StreakCard
+            currentWorkoutStreak={currentWorkoutStreak}
+            bestWorkoutStreak={bestWorkoutDisplay}
+            currentDietStreak={dietStreak.current}
+            bestDietStreak={dietStreak.best}
+          />
+          <AnalyseModeView
+            historyWeeks={historyWeeks}
+            goalDays={goalDays}
+            dietDates={dietDates}
+            dietLog={diet.log}
+            dietTarget={diet.target}
+            formatShortDate={formatShortDate}
+            formatLocalIsoDate={formatLocalIsoDate}
+          />
+        </>
       ) : (
         <Suspense
           fallback={

@@ -25,6 +25,8 @@ export default function SelectDayCard({
 }: SelectDayCardProps) {
   const [viewMode, setViewMode] = useState<'week' | 'month'>('week')
   const [displayedMonth, setDisplayedMonth] = useState(() => new Date(today.getFullYear(), today.getMonth(), 1))
+  /** Which way the last month change went: earlier months slide in from the top. */
+  const [monthEntry, setMonthEntry] = useState<'prev' | 'next' | null>(null)
   const [monthTitleDateIso, setMonthTitleDateIso] = useState<string | null>(null)
   const calendarDragPointerId = useRef<number | null>(null)
   const calendarDragStartY = useRef<number | null>(null)
@@ -102,6 +104,7 @@ export default function SelectDayCard({
       setDisplayedMonth(new Date(today.getFullYear(), today.getMonth(), 1))
     }
     setMonthTitleDateIso(null)
+    setMonthEntry(null)
     setViewMode('month')
   }
 
@@ -111,6 +114,7 @@ export default function SelectDayCard({
   }
 
   const shiftDisplayedMonth = (direction: 'prev' | 'next') => {
+    setMonthEntry(direction)
     setDisplayedMonth((prev) => {
       const next = new Date(prev.getFullYear(), prev.getMonth() + (direction === 'prev' ? -1 : 1), 1)
       if (next.getTime() > currentMonthStart.getTime()) {
@@ -216,11 +220,11 @@ export default function SelectDayCard({
     setMonthDragOffsetY(0)
     const threshold = 28
     if (deltaY <= -threshold) {
-      shiftDisplayedMonth('prev')
+      shiftDisplayedMonth('next')
       return
     }
     if (deltaY >= threshold) {
-      shiftDisplayedMonth('next')
+      shiftDisplayedMonth('prev')
     }
   }
 
@@ -322,7 +326,10 @@ export default function SelectDayCard({
               </span>
             ))}
           </div>
-          <div className="month-grid">
+          <div
+            key={displayedMonth.getTime()}
+            className={`month-grid ${monthEntry ? `month-grid-from-${monthEntry}` : ''}`}
+          >
             {monthDates.map((date) => {
               const iso = formatLocalIsoDate(date)
               const hasWorkout = workoutDateSet.has(iso)

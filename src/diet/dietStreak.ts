@@ -1,8 +1,8 @@
 /** Calories logged per day, keyed by yyyy-mm-dd. */
 export type DietLog = Record<string, number>
 
-export const isOnTarget = (calories: number | undefined, target: number | null) =>
-  calories !== undefined && target !== null && calories <= target
+export const isOnTarget = (calories: number | undefined, target: number) =>
+  calories !== undefined && calories <= target
 
 const previousDay = (iso: string) => {
   const [year, month, day] = iso.split('-').map(Number)
@@ -10,7 +10,7 @@ const previousDay = (iso: string) => {
 }
 
 /** Consecutive days logged within target. Today only counts once it is logged. */
-export const calculateDietStreak = (log: DietLog, target: number | null, todayIso: string) => {
+export const calculateDietStreak = (log: DietLog, target: number, todayIso: string) => {
   let best = 0
   let run = 0
   let last = ''

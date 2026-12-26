@@ -16,6 +16,3 @@ test('a missed day ends the streak', () => {
 test('going over today ends the streak', () => {
   assert.deepEqual(calculateDietStreak({ ...log, '2026-03-02': 2500 }, 2000, '2026-03-02'), { current: 0, best: 3 })
 })
-test('no target means no streak', () => {
-  assert.deepEqual(calculateDietStreak(log, null, '2026-03-01'), { current: 0, best: 0 })
-})

@@ -28,6 +28,7 @@ import {
   DEFAULT_USER_DATA,
   saveCalories,
   saveDietTarget,
+  saveNetTarget,
   saveWorkoutTarget,
   watchUserData,
   type UserData,
@@ -127,6 +128,14 @@ const formatShortDate = (date: Date) =>
     day: 'numeric',
   }).format(date)
 
+const MAX_GREETING_NAME = 12
+
+/** First name only, and none at all if it would crowd the header. */
+const getGreeting = (displayName: string | null | undefined) => {
+  const firstName = displayName?.trim().split(/\s+/)[0] ?? ''
+  return firstName && firstName.length <= MAX_GREETING_NAME ? `Hi, ${firstName}` : 'Hi'
+}
+
 const getCount = (counts: MuscleCounts, group: string) => counts.get(group) ?? 0
 
 type MuscleMapProps = {
@@ -178,7 +187,7 @@ export default function App() {
   const [appMode, setAppMode] = useState<AppMode>('log')
   const [workouts, setWorkouts] = useState<Workout[]>([])
   const [userData, setUserData] = useState<UserData>(DEFAULT_USER_DATA)
-  const { dietLog, dietTarget, workoutTarget: goalDays } = userData
+  const { dietLog, dietTarget, netTarget, workoutTarget: goalDays } = userData
   const [authStatus, setAuthStatus] = useState<AuthStatus>('loading')
   const [user, setUser] = useState<User | null>(null)
   const [pendingProfile, setPendingProfile] = useState<User | null>(null)
@@ -521,7 +530,7 @@ export default function App() {
       <header className="hero">
         <div className="hero-intro">
           <p className="eyebrow">
-            {user?.displayName ? `Hi, ${user.displayName.split(' ')[0]}` : 'Weekly focus'}
+            {getGreeting(user?.displayName)}
           </p>
           <h1 className="brand">
             <img
@@ -584,18 +593,22 @@ export default function App() {
         />
       ) : appMode === 'analyse' ? (
         <>
-          <StreakCard
-            currentWorkoutStreak={currentWorkoutStreak}
-            bestWorkoutStreak={bestWorkoutDisplay}
-            currentDietStreak={dietStreak.current}
-            bestDietStreak={dietStreak.best}
-          />
           <AnalyseModeView
             historyWeeks={historyWeeks}
             goalDays={goalDays}
             dietDates={dietDates}
             dietLog={dietLog}
             dietTarget={dietTarget}
+            netTarget={netTarget}
+            workoutDateSet={workoutDateSet}
+            streakCard={
+              <StreakCard
+                currentWorkoutStreak={currentWorkoutStreak}
+                bestWorkoutStreak={bestWorkoutDisplay}
+                currentDietStreak={dietStreak.current}
+                bestDietStreak={dietStreak.best}
+              />
+            }
             formatShortDate={formatShortDate}
             formatLocalIsoDate={formatLocalIsoDate}
           />
@@ -603,8 +616,10 @@ export default function App() {
             <TargetsCard
               workoutTarget={goalDays}
               dietTarget={dietTarget}
+              netTarget={netTarget}
               onSaveWorkoutTarget={(days) => saveWorkoutTarget(user.uid, days)}
               onSaveDietTarget={(calories) => saveDietTarget(user.uid, calories)}
+              onSaveNetTarget={(calories) => saveNetTarget(user.uid, calories)}
             />
           ) : null}
         </>

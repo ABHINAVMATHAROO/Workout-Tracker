@@ -9,7 +9,8 @@
 
 ## Core Features Implemented
 - Google sign-in, sign-out, and first-time profile creation flow.
-- Targets card in Analyse for workout days a week (default 4) and calories a day (default 1,800).
+- Targets card in Analyse: workout days a week (default 4), intake kcal (default 1,800) and net kcal (default 1,500).
+- Deficit chart: logged calories minus 400 on workout days, orange at or under the net target. Days without logged calories are empty.
 - Week calendar with per-day selection and future-day lockout.
 - Muscle group chips to toggle groups for the selected day.
 - Weekly roll-up that lists groups hit with counts.
@@ -24,7 +25,7 @@
 - Document: `users/{uid}`
 - Fields: `userId`, `email`, `name`, `photoUrl`, `createdAt`
 - Optional fields: `coachSettings.*`, streak fields
-- Diet fields: `dietLog.{yyyy-mm-dd}` (kcal number), `dietTargetKcal`
+- Diet fields: `dietLog.{yyyy-mm-dd}` (kcal number), `dietTargetKcal` (intake), `netTargetKcal`
 - `workoutTargetDays`: weekly workout target
 
 - Collection: `workouts`

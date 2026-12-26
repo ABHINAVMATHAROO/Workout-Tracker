@@ -3,21 +3,26 @@ import { useState } from 'react'
 type TargetsCardProps = {
   workoutTarget: number
   dietTarget: number
+  netTarget: number
   onSaveWorkoutTarget: (days: number) => Promise<void>
   onSaveDietTarget: (calories: number) => Promise<void>
+  onSaveNetTarget: (calories: number) => Promise<void>
 }
 
 export default function TargetsCard({
   workoutTarget,
   dietTarget,
+  netTarget,
   onSaveWorkoutTarget,
   onSaveDietTarget,
+  onSaveNetTarget,
 }: TargetsCardProps) {
   const [message, setMessage] = useState('')
 
   const targets = [
     { name: 'Workout', unit: 'days a week', value: workoutTarget, step: 1, min: 1, max: 7, onSave: onSaveWorkoutTarget },
-    { name: 'Diet', unit: 'kcal a day', value: dietTarget, step: 50, min: 500, max: 6000, onSave: onSaveDietTarget },
+    { name: 'Intake', unit: 'kcal a day', value: dietTarget, step: 50, min: 500, max: 6000, onSave: onSaveDietTarget },
+    { name: 'Net', unit: 'kcal after workouts', value: netTarget, step: 50, min: 500, max: 6000, onSave: onSaveNetTarget },
   ]
 
   const save = async (action: Promise<void>) => {

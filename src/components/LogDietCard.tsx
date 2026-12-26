@@ -108,39 +108,31 @@ export default function LogDietCard({
         </div>
       </div>
 
-      <div className="log-diet-entry">
-        <CalorieDial
-          key={selectedDate}
-          value={calories ?? DIAL_START}
-          isLogged={calories !== undefined}
-          label={`Calories for ${dateLabel}`}
-          onCommit={(next) => save(onSaveCalories(selectedDate, next))}
-        />
-        <button
-          type="button"
-          className="log-diet-upload"
-          aria-label={isReading ? `Reading screenshot, ${progress}%` : 'Upload screenshot'}
-          title="Upload screenshot"
-          disabled={isReading}
-          onClick={() => fileInput.current?.click()}
-        >
-          {isReading ? (
-            `${progress}%`
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-            </svg>
-          )}
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept="image/*"
-          hidden
-          aria-label="Calorie screenshot"
-          onChange={(event) => void handleFile(event)}
-        />
-      </div>
+      <CalorieDial
+        key={selectedDate}
+        value={calories ?? DIAL_START}
+        isLogged={calories !== undefined}
+        label={`Calories for ${dateLabel}`}
+        onCommit={(next) => save(onSaveCalories(selectedDate, next))}
+      />
+
+      <button
+        type="button"
+        className="log-diet-upload"
+        aria-label={isReading ? undefined : 'or, upload here: calorie screenshot'}
+        disabled={isReading}
+        onClick={() => fileInput.current?.click()}
+      >
+        {isReading ? `Reading… ${progress}%` : 'or, upload here'}
+      </button>
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label="Calorie screenshot"
+        onChange={(event) => void handleFile(event)}
+      />
 
       <p className="log-diet-message" role="status">
         {message}

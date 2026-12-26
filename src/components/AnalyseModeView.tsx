@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import ConsistencyChart, { type ConsistencyBar } from './ConsistencyChart'
 import { isOnTarget, type DietLog } from '../diet/dietStreak'
+import { getNetCalories } from '../diet/netCalories'
 
 type HistoryWeek = {
   start: Date
@@ -14,6 +16,9 @@ type AnalyseModeViewProps = {
   dietDates: Date[]
   dietLog: DietLog
   dietTarget: number
+  netTarget: number
+  workoutDateSet: Set<string>
+  streakCard: ReactNode
   formatShortDate: (date: Date) => string
   formatLocalIsoDate: (date: Date) => string
 }
@@ -26,6 +31,9 @@ export default function AnalyseModeView({
   dietDates,
   dietLog,
   dietTarget,
+  netTarget,
+  workoutDateSet,
+  streakCard,
   formatShortDate,
   formatLocalIsoDate,
 }: AnalyseModeViewProps) {
@@ -40,41 +48,46 @@ export default function AnalyseModeView({
     }
   })
 
-  const dietBars = dietDates.map((date): ConsistencyBar => {
-    const key = formatLocalIsoDate(date)
-    const label = formatShortDate(date)
-    const calories = dietLog[key]
-    const isOver = calories !== undefined && calories > dietTarget
-    return {
-      key,
-      label,
-      value: calories ?? 0,
-      detail:
-        calories === undefined
-          ? `${label}: not logged`
-          : `${label}: ${calories.toLocaleString('en-US')} kcal${isOver ? ', over' : ''}`,
-      color: isOnTarget(calories, dietTarget) ? 'orange' : 'gray',
-    }
-  })
+  const buildCalorieChart = (getCalories: (iso: string) => number | undefined, target: number, unit: string) => {
+    const bars = dietDates.map((date): ConsistencyBar => {
+      const key = formatLocalIsoDate(date)
+      const label = formatShortDate(date)
+      const calories = getCalories(key)
+      const isOver = calories !== undefined && calories > target
+      return {
+        key,
+        label,
+        value: calories ?? 0,
+        detail:
+          calories === undefined
+            ? `${label}: not logged`
+            : `${label}: ${calories.toLocaleString('en-US')} ${unit}${isOver ? ', over' : ''}`,
+        color: isOnTarget(calories, target) ? 'orange' : 'gray',
+      }
+    })
+    // Headroom above the tallest value, so the target never sits on the top label.
+    const peak = Math.max(target, ...bars.map((bar) => bar.value))
+    return { bars, target, max: Math.ceil((peak * 1.2) / 500) * 500 }
+  }
 
-  // Headroom above the tallest value, so the target never sits on the top label.
-  const dietPeak = Math.max(dietTarget, ...dietBars.map((bar) => bar.value))
-  const dietMax = Math.ceil((dietPeak * 1.2) / 500) * 500
+  const intakeChart = buildCalorieChart((iso) => dietLog[iso], dietTarget, 'kcal')
+  const netChart = buildCalorieChart(
+    (iso) => getNetCalories(dietLog[iso], workoutDateSet.has(iso)),
+    netTarget,
+    'net'
+  )
 
   return (
     <>
+      <ConsistencyChart title="Deficit" {...netChart} />
+      {streakCard}
       <ConsistencyChart
         title="Consistency"
         bars={workoutBars}
         max={DAYS_PER_WEEK}
         target={goalDays}
       />
-      <ConsistencyChart
-        title="Diet"
-        bars={dietBars}
-        max={dietMax}
-        target={dietTarget}
-      />
+      <ConsistencyChart title="Diet" {...intakeChart} />
     </>
   )
 }

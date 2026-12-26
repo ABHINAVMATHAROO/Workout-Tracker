@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import CalorieDial from './CalorieDial'
 import CalorieStepper, { parseCalorieInput } from './CalorieStepper'
 import DietDialog from './DietDialog'
-import { isOnTarget, type DietLog } from '../diet/dietStreak'
+import type { DietLog } from '../diet/dietStreak'
 import { parseCalories, sumItems, type CalorieParseResult } from '../diet/parseCalories'
 import { parseMessageDate } from '../diet/parseDate'
 import { readScreenshot } from '../diet/readScreenshot'
@@ -12,9 +12,7 @@ type LogDietCardProps = {
   todayIso: string
   formatDateLabel: (iso: string) => string
   log: DietLog
-  target: number
-  onSaveCalories: (iso: string, calories: number | null) => Promise<void>
-  onSaveTarget: (target: number) => Promise<void>
+  onSaveCalories: (iso: string, calories: number) => Promise<void>
 }
 
 type Scan = {
@@ -41,9 +39,7 @@ export default function LogDietCard({
   todayIso,
   formatDateLabel,
   log,
-  target,
   onSaveCalories,
-  onSaveTarget,
 }: LogDietCardProps) {
   const calories = log[selectedDate]
   const dateLabel = formatDateLabel(selectedDate)
@@ -52,7 +48,6 @@ export default function LogDietCard({
   const [message, setMessage] = useState('')
   const [scan, setScan] = useState<Scan | null>(null)
   const [scanDraft, setScanDraft] = useState('')
-  const [targetDraft, setTargetDraft] = useState<string | null>(null)
 
   useEffect(() => setMessage(''), [selectedDate])
 
@@ -82,18 +77,17 @@ export default function LogDietCard({
         const messageIso = parseMessageDate(text, todayIso)
         setScan({ iso: messageIso ?? selectedDate, selectedIso: selectedDate, messageIso, result })
       } else {
-        setMessage('No calories found in that screenshot. Try another, or type them in.')
+        setMessage('No calories found in that screenshot. Try another, or use the dial.')
       }
     } catch (error) {
       console.error('Failed to read screenshot', error)
-      setMessage('Could not read that image. Try another, or type the calories in.')
+      setMessage('Could not read that image. Try another, or use the dial.')
     } finally {
       setProgress(null)
     }
   }
 
   const scanCalories = parseCalorieInput(scanDraft)
-  const targetCalories = parseCalorieInput(targetDraft ?? '')
   const scanPrevious = scan ? log[scan.iso] : undefined
   const scanItemSum = scan ? sumItems(scan.result.items) : 0
   // Stated totals are often rounded, so only a clear gap is worth flagging.
@@ -103,14 +97,6 @@ export default function LogDietCard({
     Math.abs(scanItemSum - scan.result.total) > scan.result.total * 0.05
   const isReading = progress !== null
 
-  let status = `Target ${format(target)} kcal`
-  if (calories !== undefined) {
-    status =
-      calories > target
-        ? `${format(calories - target)} kcal over target`
-        : `${format(target - calories)} kcal left of ${format(target)}`
-  }
-
   return (
     <section className="card log-diet-card">
       <div className="section-head section-head-inline">
@@ -118,61 +104,35 @@ export default function LogDietCard({
           <h2 className="section-title-nowrap">Log Diet</h2>
         </div>
         <div className="chip-grid">
-          <span className={`pill ${isOnTarget(calories, target) ? 'pill-over' : 'pill-remaining'}`}>
-            {calories === undefined ? dateLabel : `${dateLabel}: ${format(calories)} kcal`}
-          </span>
+          <span className="pill pill-remaining">{dateLabel}</span>
         </div>
       </div>
 
-      <div className="log-diet-entry">
-        <CalorieDial
-          key={selectedDate}
-          value={calories ?? DIAL_START}
-          label={`Calories for ${dateLabel}`}
-          onCommit={(next) => save(onSaveCalories(selectedDate, next))}
-        />
-        <button
-          type="button"
-          className="log-diet-upload"
-          aria-label={isReading ? `Reading screenshot, ${progress}%` : 'Upload screenshot'}
-          title="Upload screenshot"
-          disabled={isReading}
-          onClick={() => fileInput.current?.click()}
-        >
-          {isReading ? (
-            `${progress}%`
-          ) : (
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              <path d="M12 15V4m0 0L8 8m4-4 4 4M4 15v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3" />
-            </svg>
-          )}
-        </button>
-        <input
-          ref={fileInput}
-          type="file"
-          accept="image/*"
-          hidden
-          aria-label="Calorie screenshot"
-          onChange={(event) => void handleFile(event)}
-        />
-      </div>
+      <CalorieDial
+        key={selectedDate}
+        value={calories ?? DIAL_START}
+        isLogged={calories !== undefined}
+        label={`Calories for ${dateLabel}`}
+        onCommit={(next) => save(onSaveCalories(selectedDate, next))}
+      />
 
-      <p className="muted log-diet-status">{status}</p>
-
-      <div className="log-diet-actions">
-        <button type="button" className="ghost" onClick={() => setTargetDraft(String(target))}>
-          Set target
-        </button>
-        {calories !== undefined ? (
-          <button
-            type="button"
-            className="ghost log-diet-clear"
-            onClick={() => void save(onSaveCalories(selectedDate, null))}
-          >
-            Clear
-          </button>
-        ) : null}
-      </div>
+      <button
+        type="button"
+        className="log-diet-upload"
+        aria-label={isReading ? undefined : 'or, upload here: calorie screenshot'}
+        disabled={isReading}
+        onClick={() => fileInput.current?.click()}
+      >
+        {isReading ? `Reading… ${progress}%` : 'or, upload here'}
+      </button>
+      <input
+        ref={fileInput}
+        type="file"
+        accept="image/*"
+        hidden
+        aria-label="Calorie screenshot"
+        onChange={(event) => void handleFile(event)}
+      />
 
       <p className="log-diet-message" role="status">
         {message}
@@ -232,30 +192,6 @@ export default function LogDietCard({
               }}
             >
               Confirm and log
-            </button>
-          </div>
-        </DietDialog>
-      ) : null}
-
-      {targetDraft !== null ? (
-        <DietDialog title="Set daily calorie target" onClose={() => setTargetDraft(null)}>
-          <p className="muted">Days logged at or under this count towards your streak.</p>
-          <CalorieStepper value={targetDraft} onChange={setTargetDraft} label="Daily calorie target" />
-          <div className="dialog-actions">
-            <button type="button" className="ghost" onClick={() => setTargetDraft(null)}>
-              Cancel
-            </button>
-            <button
-              type="button"
-              className="cta cta-orange"
-              disabled={targetCalories === null}
-              onClick={() => {
-                if (targetCalories === null) return
-                void save(onSaveTarget(targetCalories))
-                setTargetDraft(null)
-              }}
-            >
-              Save target
             </button>
           </div>
         </DietDialog>

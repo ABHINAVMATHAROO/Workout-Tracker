@@ -9,8 +9,11 @@ export default function MonthlyWorkoutTimeBlurb({
 }: MonthlyWorkoutTimeBlurbProps) {
   return (
     <p className="monthly-workout-blurb" aria-live="polite">
-      You spent <span className="monthly-workout-percent">{percentLabel}</span> of time working out in{' '}
-      {monthLabel}.
+      <span>
+        You spent <span className="monthly-workout-percent">{percentLabel}</span>{' '}
+      </span>
+      <span>of time working </span>
+      <span>out in {monthLabel}.</span>
     </p>
   )
 }

@@ -534,13 +534,29 @@ p {
 .month-grid-wrap {
   display: grid;
   gap: 10px;
-  transform: translateY(var(--month-drag-offset, 0px));
-  transition: transform 220ms cubic-bezier(0.22, 0.72, 0.2, 1);
-  will-change: transform;
   touch-action: pan-x;
 }
 
-.month-grid-wrap.is-dragging {
+/*
+ * Keeps the dates inside the card while they are swiped. The padding, cancelled out by the
+ * margin, leaves room for the glow around days; dates fade out across it.
+ */
+.month-viewport {
+  --fade: 18px;
+  margin: calc(-1 * var(--fade));
+  padding: var(--fade);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+
+.month-drag {
+  transform: translateY(var(--month-drag-offset, 0px));
+  transition: transform 220ms cubic-bezier(0.22, 0.72, 0.2, 1);
+  will-change: transform;
+}
+
+.month-drag.is-dragging {
   transition: none;
 }
 

@@ -1,13 +1,28 @@
 /* Log Diet card (LogDietCard, CalorieStepper) */
-.log-diet-upload {
-  display: block;
-  margin: 6px auto -8px;
-  padding: 8px 16px;
-  border: 0;
-  background: transparent;
+.log-diet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0 -14px;
   font-family: 'IBM Plex Sans', sans-serif;
   font-size: 0.9rem;
   color: var(--ink-500);
+}
+
+/* The padding is the space between the words, so all of it can be tapped. */
+.log-diet-actions > :not([aria-hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 24px;
+}
+
+.log-diet-actions button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
   cursor: pointer;
 }
 

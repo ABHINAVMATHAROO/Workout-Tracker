@@ -24,7 +24,7 @@ import { useToday } from './hooks/useToday'
 import { useUserData } from './hooks/useUserData'
 import { useWorkouts } from './hooks/useWorkouts'
 import { calculateStreaks } from './streakCalculator'
-import { saveCalories, saveDietTarget, saveNetTarget, saveWorkoutTarget } from './userData'
+import { clearCalories, saveCalories, saveDietTarget, saveNetTarget, saveWorkoutTarget } from './userData'
 
 const MUSCLE_CATEGORIES = {
   Push: ['Chest', 'Triceps', 'Shoulder'],
@@ -190,6 +190,7 @@ export default function App() {
               formatDateLabel={(iso) => formatShortDate(parseIsoDate(iso))}
               log={dietLog}
               onSaveCalories={(iso, calories) => saveCalories(userId, iso, calories)}
+              onClearCalories={(iso) => clearCalories(userId, iso)}
             />
           }
           formatWeekday={formatWeekday}

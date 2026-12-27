@@ -1,0 +1,101 @@
+/* Consistency charts: weekly workouts and daily calories (ConsistencyChart) */
+.consistency-chart {
+  --plot-height: 160px;
+  display: grid;
+  grid-template-columns: 1fr 40px;
+  margin-top: 12px;
+}
+
+.consistency-bars {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+
+.consistency-axis {
+  position: relative;
+  height: var(--plot-height);
+  color: var(--ink-500);
+  font-size: 0.7rem;
+}
+
+.consistency-axis-tick,
+.consistency-axis-mid {
+  position: absolute;
+  right: 0;
+  transform: translateY(50%);
+}
+
+.consistency-axis-mid {
+  bottom: calc(var(--target-line) * 100%);
+}
+
+.consistency-axis-target {
+  width: 28px;
+  height: 28px;
+  display: block;
+  filter: drop-shadow(0 2px 6px rgba(17, 20, 37, 0.2));
+}
+
+.consistency-target {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((1 - var(--target-line)) * var(--plot-height));
+  border-top: 1px dashed var(--ink-500);
+  pointer-events: none;
+}
+
+.consistency-bar {
+  display: grid;
+  gap: 8px;
+  align-content: start;
+  padding: 0 5px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.consistency-bar-track {
+  height: var(--plot-height);
+  background: rgba(10, 16, 32, 0.08);
+  border-radius: 8px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+
+.consistency-bar-fill {
+  width: 100%;
+  height: var(--bar-height);
+  border-radius: 4px 4px 0 0;
+  transition: height 200ms ease;
+}
+
+.consistency-bar-fill.is-green {
+  background: rgb(var(--cadax-green-light));
+}
+
+.consistency-bar-fill.is-blue {
+  background: var(--accent-2);
+}
+
+.consistency-bar-fill.is-orange {
+  background: rgb(var(--cadax-orange));
+}
+
+.consistency-bar-fill.is-gray {
+  background: #8b97b5;
+}
+
+.consistency-bar-label {
+  font-size: 0.7rem;
+  color: var(--ink-500);
+  text-align: center;
+  line-height: 1.1;
+}
+
+.consistency-bar.is-active .consistency-bar-label {
+  color: var(--ink-900);
+  font-weight: 600;
+}

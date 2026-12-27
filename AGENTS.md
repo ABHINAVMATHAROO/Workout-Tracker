@@ -25,7 +25,7 @@
 - Collection: `users`
 - Document: `users/{uid}`
 - Fields: `userId`, `email`, `name`, `photoUrl`, `createdAt`
-- Optional fields: `coachSettings.*`, streak fields
+- Optional fields: streak fields. `coachSettings.*` may remain from the removed coach mode
 - Diet fields: `dietLog.{yyyy-mm-dd}` (kcal number), `dietTargetKcal` (intake), `netTargetKcal`
 - `workoutTargetDays`: weekly workout target
 
@@ -46,10 +46,13 @@
 - `Core`
 
 ## Key Files
-- `src/App.tsx` main UI and data flow
+- `src/App.tsx` puts the screens together and derives what they show
+- `src/hooks/` sign-in and profile (`useAccount`), workouts, user data, best streaks, and `useToday`, which moves on at midnight
+- `src/dates.ts` date helpers
+- `src/hyperspeed/AuthBackground.tsx` sign-in animation, loaded on demand to keep three.js out of the main bundle
 - `src/firebase.ts` Firebase config and providers
 - `src/MuscleMapSvg.tsx` interactive SVG muscle map with event delegation
-- `src/styles.css` global styles and muscle map highlighting styles
+- `src/styles/` styles by area. `index.css` sets the order, which matters
 - `src/components/CalorieDial.tsx` rotary dial
 - `src/components/LogDietCard.tsx` calorie entry and upload UI
 - `src/components/AnalyseModeView.tsx` + `ConsistencyChart.tsx` charts
@@ -59,7 +62,7 @@
 - `src/diet/parseDate.ts` finds the day a screenshot is for
 - `src/diet/dietStreak.ts` streak logic
 - `src/userData.ts` Firestore access for the diet log and both targets
-- `src/train/` coach mode only; not reachable from the nav
+- `src/train/data/` workout plans from the removed Train tab; nothing reads them
 
 ## Muscle Map Notes
 - Current SVG is a placeholder made of simple shapes.
@@ -70,4 +73,4 @@
 ## Development
 - Install and run with Vite scripts in `package.json`.
 - Build output goes to `dist/`.
-- `npm test` runs the parser and streak tests (Node 22.6+).
+- `npm test` runs the parser and streak tests (Node 22.6+). It also runs on every pull request and before each deploy.

@@ -1,0 +1,188 @@
+/* Muscle map grid (LogWorkoutCard / MuscleMap) */
+.muscle-map-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.map-panel {
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+  border: none;
+}
+
+.map-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.map-title {
+  font-size: 0.8rem;
+  font-weight: 600;
+  margin-bottom: 0;
+  color: var(--ink-700);
+}
+
+.map-rotate {
+  width: 0.8rem;
+  height: 0.8rem;
+  display: block;
+}
+
+/* Muscle map view toggle (LogWorkoutCard) */
+.muscle-toggle {
+  display: none;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+/* Muscle map wrapper (LogWorkoutCard) */
+.muscle-map {
+  width: 100%;
+  height: auto;
+}
+
+/* Muscle map SVG frame (LogWorkoutCard) */
+.muscle-svg-frame {
+  width: 100%;
+  aspect-ratio: 64 / 100;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.muscle-map {
+  width: 100%;
+  height: 100%;
+  display: block;
+  outline: none;
+}
+
+.muscle-image {
+  pointer-events: none;
+}
+
+.muscle-image-base {
+  transition: opacity 180ms ease;
+}
+
+.muscle-image-focus {
+  pointer-events: none;
+}
+
+.body-base {
+  fill: rgba(17, 20, 37, 0.08);
+}
+
+.muscle-base {
+  pointer-events: none;
+}
+
+.muscle-base path {
+  fill: rgba(17, 20, 37, 0.08);
+}
+
+/* Muscle map regions (MuscleMapSvg) */
+.muscle-region {
+  pointer-events: all;
+}
+
+.muscle-region rect,
+.muscle-region path,
+.muscle-region polygon,
+.muscle-region ellipse,
+.muscle-region circle {
+  fill: rgba(13, 15, 26, 0.02);
+  stroke: transparent;
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition: fill 150ms ease, stroke 150ms ease;
+}
+
+.muscle-region:hover rect,
+.muscle-region:hover path,
+.muscle-region:hover polygon,
+.muscle-region:hover ellipse,
+.muscle-region:hover circle {
+  fill: rgba(170, 178, 200, 0.25);
+  stroke: transparent;
+}
+
+.muscle-region.worked-week rect,
+.muscle-region.worked-week path,
+.muscle-region.worked-week polygon,
+.muscle-region.worked-week ellipse,
+.muscle-region.worked-week circle {
+  fill: rgb(var(--cadax-blue-light) / 0.2);
+  stroke: transparent;
+}
+
+.muscle-region.worked-selected rect,
+.muscle-region.worked-selected path,
+.muscle-region.worked-selected polygon,
+.muscle-region.worked-selected ellipse,
+.muscle-region.worked-selected circle {
+  fill: rgb(var(--cadax-green-light) / 0.28);
+  stroke: transparent;
+}
+
+.muscle-region.is-focused rect,
+.muscle-region.is-focused path,
+.muscle-region.is-focused polygon,
+.muscle-region.is-focused ellipse,
+.muscle-region.is-focused circle {
+  fill: rgb(var(--cadax-green-light) / 0.34);
+}
+
+.muscle-svg-frame.has-area-focus .muscle-region.worked-selected rect,
+.muscle-svg-frame.has-area-focus .muscle-region.worked-selected path,
+.muscle-svg-frame.has-area-focus .muscle-region.worked-selected polygon,
+.muscle-svg-frame.has-area-focus .muscle-region.worked-selected ellipse,
+.muscle-svg-frame.has-area-focus .muscle-region.worked-selected circle,
+.muscle-svg-frame.has-area-focus .muscle-region.is-focused rect,
+.muscle-svg-frame.has-area-focus .muscle-region.is-focused path,
+.muscle-svg-frame.has-area-focus .muscle-region.is-focused polygon,
+.muscle-svg-frame.has-area-focus .muscle-region.is-focused ellipse,
+.muscle-svg-frame.has-area-focus .muscle-region.is-focused circle {
+  fill: transparent;
+  stroke: transparent;
+}
+
+.muscle-area-region {
+  pointer-events: none;
+}
+
+.muscle-area-region path {
+  fill: transparent;
+  stroke: transparent;
+  stroke-width: 1.25;
+  fill-rule: evenodd;
+  clip-rule: evenodd;
+  transition: fill 180ms ease, stroke 180ms ease, opacity 180ms ease;
+}
+
+.muscle-svg-frame.has-area-focus .muscle-area-region:not(.is-active) path {
+  opacity: 0;
+}
+
+.muscle-area-region.is-active path {
+  fill: rgb(var(--cadax-orange) / 0.18);
+  stroke: rgb(var(--cadax-orange) / 0.95);
+  stroke-width: 1.05;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  opacity: 1;
+  filter:
+    drop-shadow(0 -0.6px 0 rgb(255 255 255 / 0.45))
+    drop-shadow(0 0.8px 1.2px rgb(0 0 0 / 0.22));
+}
+
+.muscle-count {
+  font-size: 12px;
+  fill: var(--ink-900);
+  font-weight: 700;
+}

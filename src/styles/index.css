@@ -1,4 +1,5 @@
 /* Order matters: later files override earlier ones, and responsive.css comes last. */
+@import './fonts.css';
 @import './base.css';
 @import './auth.css';
 @import './header.css';

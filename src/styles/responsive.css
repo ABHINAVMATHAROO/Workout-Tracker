@@ -1,0 +1,100 @@
+/* Responsive adjustments (multiple components) */
+@media (max-width: 900px) {
+  .hero {
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 700px) {
+
+  .label {
+    font-size: 0.7rem;
+  }
+
+  .week-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .section-head {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+  }
+
+  .section-head.section-head-inline {
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: nowrap;
+    gap: 12px;
+  }
+
+  .section-head.section-head-inline .chip-grid {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+
+  .muscle-map-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .muscle-map-grid[data-view='front'] .map-panel:nth-of-type(2),
+  .muscle-map-grid[data-view='back'] .map-panel:nth-of-type(1) {
+    display: none;
+  }
+
+  .muscle-toggle {
+    display: flex;
+  }
+}
+
+@media (max-width: 520px) {
+  .hero {
+    flex-wrap: nowrap;
+    gap: 16px;
+  }
+
+  h1 {
+    font-size: 1.6rem;
+  }
+
+  .subhead {
+    font-size: 0.9rem;
+  }
+
+  .day-name {
+    font-size: 0.65rem;
+    letter-spacing: 0.08em;
+  }
+
+  .day-date {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .hero {
+    gap: 12px;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+  }
+}
+
+@media (max-width: 620px) {
+  .week-grid {
+    gap: 8px;
+  }
+
+  .day-pill {
+    padding: 10px 1px;
+  }
+}
+
+@media (max-width: 420px) {
+  .pill {
+    font-size: 0.7rem;
+    text-align: center;
+  }
+}

@@ -1,0 +1,204 @@
+/* AuthScreen layout + hyperspeed background (AuthScreen) */
+.auth-screen {
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* AuthScreen layout + hyperspeed background (AuthScreen) */
+.auth-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: var(--cadax-bg);
+}
+
+.auth-bg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 10% 10%,
+    rgb(var(--cadax-bg-rgb) / 0.3),
+    rgb(var(--cadax-bg-rgb) / 0.95)
+  );
+}
+
+/* AuthScreen content wrapper (AuthScreen) */
+.auth-screen-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px 20px;
+}
+
+.auth-screen-full {
+  padding: 0;
+}
+
+/* Main app container (App) */
+.app {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 32px 20px 124px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Auth card styles for non signed-out screens (AuthScreen) */
+.auth-card {
+  max-width: 440px;
+  width: min(92vw, 440px);
+  margin: 0;
+  text-align: left;
+  display: grid;
+  gap: 16px;
+  background: rgba(10, 16, 32, 0.4);
+  border: 1px solid rgba(244, 247, 255, 0.18);
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+/* Transparent card variant (AuthScreen) */
+.auth-card--transparent {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* Signed-out full-screen layout (AuthScreen) */
+.auth-layout {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 60px 0;
+}
+
+/* Signed-out regions (AuthScreen) */
+.auth-top,
+.auth-middle,
+.auth-bottom {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.auth-top {
+  align-items: flex-start;
+}
+
+.auth-middle {
+  margin-top: 0;
+  flex: 1;
+  align-items: flex-start;
+}
+
+.auth-bottom {
+  align-items: flex-end;
+}
+
+.auth-bottom {
+  align-items: flex-end;
+}
+
+/* Cadax logo block (AuthScreen) */
+.auth-logo {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+/* Logo glow wrapper (AuthScreen) */
+.auth-logo-mark-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.auth-logo-mark-wrap::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: clamp(180px, 36vw, 300px);
+  height: clamp(180px, 36vw, 300px);
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(255, 179, 0, 0.32) 0%,
+    rgba(255, 179, 0, 0.18) 15%,
+    transparent 78%
+  );
+  filter: blur(14px);
+  z-index: 0;
+}
+
+/* Logo mark image (AuthScreen) */
+.auth-logo-mark {
+  width: clamp(96px, 20vw, 150px);
+  height: auto;
+  display: block;
+  position: relative;
+  z-index: 1;
+}
+
+/* Logo wordmark (AuthScreen) */
+.auth-logo-text {
+  color: #ffffff;
+  font-size: clamp(1.6rem, 3.8vw, 2.4rem);
+  letter-spacing: 0.18em;
+  font-weight: 600;
+  position: relative;
+  z-index: 1;
+}
+
+/* Tagline text (AuthScreen) */
+.auth-tagline {
+  text-align: center;
+  font-size: clamp(0.7rem, 2vw, 1rem);
+  font-family: 'IBM Plex Sans', sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  margin-top: 24px;
+}
+
+/* Auth action row (AuthScreen) */
+.auth-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+/* The animation loads after the text, so it fades in (AuthBackground) */
+.auth-effect {
+  height: 100%;
+  animation: auth-effect-in 600ms ease;
+}
+
+@keyframes auth-effect-in {
+  from {
+    opacity: 0;
+  }
+}

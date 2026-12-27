@@ -1,0 +1,65 @@
+/* Base tokens and resets (global) */
+
+:root {
+  color-scheme: light;
+  --ink-900: #0a1020;
+  --ink-700: #3a4668;
+  --ink-500: #6a789a;
+  --line: #d6e0ff;
+  --cadax-card-bg: #F8FBFF;
+  --surface: var(--cadax-card-bg);
+  --surface-strong: var(--cadax-card-bg);
+  --cadax-bg: #0a1020;
+  --cadax-bg-rgb: 10 16 32;
+  --cadax-green-light: 174 234 0;
+  --cadax-blue-light: 77 208 225;
+  --cadax-orange: 255 179 0;
+  --toggle-font-size: 0.6rem;
+  --accent: rgb(var(--cadax-green-light));
+  --accent-2: rgb(var(--cadax-blue-light));
+  --shadow: 0 20px 40px rgba(17, 20, 37, 0.14);
+  --calendar-circle-size-mobile: 34px;
+  --calendar-circle-size-desktop: 42px;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+button,
+input,
+select,
+textarea {
+  color: inherit;
+  font: inherit;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+input,
+textarea,
+[contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+a {
+  color: inherit;
+}
+
+/* Global layout shell (App) */
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  font-family: 'Space Grotesk', 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  background: var(--cadax-bg);
+  color: var(--ink-900);
+}
+
+#root {
+  min-height: 100vh;
+  min-height: 100dvh;
+}

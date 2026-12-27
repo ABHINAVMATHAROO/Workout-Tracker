@@ -1,0 +1,382 @@
+/* SelectDayCard grid (SelectDayCard) */
+.week-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 12px;
+}
+
+/* SelectDayCard grid wrapper + desktop nav (SelectDayCard) */
+.week-grid-wrap {
+  position: relative;
+  display: grid;
+  gap: 10px;
+}
+
+.month-grid-wrap {
+  display: grid;
+  gap: 10px;
+  touch-action: pan-x;
+}
+
+/*
+ * Keeps the dates inside the card while they are swiped. The padding, cancelled out by the
+ * margin, leaves room for the glow around days; dates fade out across it.
+ */
+.month-viewport {
+  --fade: 18px;
+  margin: calc(-1 * var(--fade));
+  padding: var(--fade);
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+  mask-image: linear-gradient(transparent, #000 var(--fade), #000 calc(100% - var(--fade)), transparent);
+}
+
+.month-drag {
+  transform: translateY(var(--month-drag-offset, 0px));
+  transition: transform 220ms cubic-bezier(0.22, 0.72, 0.2, 1);
+  will-change: transform;
+}
+
+.month-drag.is-dragging {
+  transition: none;
+}
+
+.month-weekdays {
+  gap: 8px;
+}
+
+.month-weekdays .day-name {
+  width: auto;
+}
+
+.week-circles-grid {
+  gap: 14px;
+}
+
+.month-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.month-grid-from-prev {
+  animation: month-from-top 240ms ease-out;
+}
+
+.month-grid-from-next {
+  animation: month-from-bottom 240ms ease-out;
+}
+
+@keyframes month-from-top {
+  from {
+    opacity: 0;
+    transform: translateY(-48px);
+  }
+}
+
+@keyframes month-from-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(48px);
+  }
+}
+
+.week-nav-btn {
+  width: 18px;
+  height: 18px;
+  border-radius: 999px;
+  border: none;
+  background: var(--surface);
+  color: rgba(58, 70, 104, 0.6);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: opacity 150ms ease;
+  position: absolute;
+  top: 50%;
+  margin-top: -9px;
+  z-index: 2;
+  padding: 0;
+  font-size: 18px;
+  line-height: 18px;
+  -webkit-appearance: none;
+  appearance: none;
+  box-shadow: none;
+  outline: none;
+}
+
+.week-nav-btn:focus,
+.week-nav-btn:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.week-nav-prev {
+  left: -10px;
+}
+
+.week-nav-next {
+  right: -10px;
+}
+
+.week-nav-btn:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.week-nav-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 700px) {
+  .week-nav-btn {
+    display: none;
+  }
+}
+
+.month-head-actions {
+  display: inline-flex;
+  gap: 8px;
+}
+
+.month-nav-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--ink-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* SelectDayCard day button (SelectDayCard) */
+.day-pill {
+  border-radius: 18px;
+  padding: 10px 8px 12px;
+  border: 1px solid var(--line);
+  text-align: center;
+  background: var(--surface);
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  align-items: center;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+  color: var(--ink-900);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+/* SelectDayCard past date styling (SelectDayCard) */
+.day-date.past {
+  color: rgba(58, 70, 104, 0.45);
+}
+
+/* SelectDayCard hover (SelectDayCard) */
+.day-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 18px rgba(17, 20, 37, 0.12);
+}
+
+/* SelectDayCard disabled future day (SelectDayCard) */
+.day-pill:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* SelectDayCard today (SelectDayCard) */
+.day-pill.today {
+  border-color: rgb(var(--cadax-green-light) / 0.6);
+  box-shadow: none;
+}
+
+/* SelectDayCard selected day (SelectDayCard) */
+.day-pill.selected {
+  border-color: rgb(var(--cadax-blue-light) / 0.7);
+  box-shadow: 0 12px 22px rgb(var(--cadax-blue-light) / 0.25);
+  background: rgb(var(--cadax-blue-light) / 0.2);
+}
+
+/* SelectDayCard today+selected (SelectDayCard) */
+.day-pill.today.selected {
+  border-color: rgb(var(--cadax-green-light) / 0.6);
+  box-shadow: 0 10px 18px rgb(var(--cadax-green-light) / 0.28);
+  background: rgb(var(--cadax-green-light) / 0.22);
+}
+
+/* SelectDayCard weekday label (SelectDayCard) */
+.day-name {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--ink-500);
+  text-align: center;
+  width: 100%;
+}
+
+/* SelectDayCard date number (SelectDayCard) */
+.day-date {
+  font-size: 1.1rem;
+  font-weight: 600;
+  text-align: center;
+  width: 100%;
+  color: var(--ink-900);
+}
+
+/* SelectDayCard workout dot (SelectDayCard) */
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  margin: 0 auto;
+  background: rgba(10, 16, 32, 0.2);
+}
+
+/* SelectDayCard active dot (SelectDayCard) */
+.dot.active {
+  background: var(--accent-2);
+  box-shadow: 0 0 0 4px rgb(var(--cadax-blue-light) / 0.25);
+}
+
+/* SelectDayCard today dot (SelectDayCard) */
+.dot.today {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.dot.today:not(.active) {
+  box-shadow: none;
+}
+
+.dot.today.active {
+  background: var(--accent);
+  box-shadow: none;
+}
+
+.month-day-circle {
+  width: min(100%, var(--calendar-circle-size-mobile));
+  max-width: var(--calendar-circle-size-mobile);
+  aspect-ratio: 1;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #ffffff;
+  color: var(--ink-900);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+  justify-self: center;
+}
+
+.month-day-circle:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+
+/*
+ * Day styles, built from an outer ring, an inner ring, a fill and a glow.
+ * Workout: green ring. Calories logged: yellow ring. Both: yellow ring, green ring inside.
+ * Deficit is the only fill: yellow with a yellow ring, workout or not. Selecting a day adds a blue outer
+ * ring, except on days with calories logged.
+ */
+.month-day-circle:is(.has-workout, .has-diet, .selected) {
+  --inner-ring: transparent;
+  /* The border is part of the inner ring, so the two rings touch. */
+  border-color: var(--inner-ring);
+  box-shadow:
+    inset 0 0 0 1px var(--inner-ring),
+    0 0 0 2px rgb(var(--ring)),
+    0 0 18px rgb(var(--ring) / 0.55);
+}
+
+.month-day-circle.has-workout {
+  --ring: var(--cadax-green-light);
+}
+
+.month-day-circle.selected {
+  --ring: var(--cadax-blue-light);
+}
+
+.month-day-circle.has-diet {
+  --ring: var(--cadax-orange);
+}
+
+.month-day-circle.has-workout:is(.selected, .has-diet):not(.has-deficit) {
+  --inner-ring: rgb(var(--cadax-green-light));
+}
+
+.month-day-circle.has-deficit {
+  background: rgb(var(--cadax-orange) / 0.6);
+}
+
+.month-day-circle.today .month-day-label {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.month-day-circle:is(.today, .has-workout, .has-diet) .month-day-label {
+  color: var(--ink-900);
+}
+
+.month-day-circle.outside {
+  opacity: 0.38;
+}
+
+.month-day-circle:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.month-day-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  color: rgba(58, 70, 104, 0.58);
+}
+
+@media (min-width: 700px) {
+  .month-day-circle {
+    width: min(100%, var(--calendar-circle-size-desktop));
+    max-width: var(--calendar-circle-size-desktop);
+  }
+}
+
+.calendar-handle {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: 28px;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.calendar-handle-bar {
+  width: 42px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgb(58 70 104 / 0.28);
+  position: absolute;
+  left: 50%;
+  bottom: 8px;
+  transform: translateX(-50%);
+}
+
+.calendar-handle.is-open .calendar-handle-bar {
+  background: rgb(58 70 104 / 0.45);
+}

@@ -1,0 +1,85 @@
+/* Hero header and streak card (App + StreakCard) */
+.hero {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  align-items: center;
+  animation: rise 600ms ease both;
+}
+
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  margin: 8px 0 6px;
+  letter-spacing: -0.02em;
+}
+
+/* App header brand (App) */
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #ffffff;
+}
+
+.brand-mark {
+  width: 0.98em;
+  height: 0.98em;
+  display: inline-block;
+}
+
+h2 {
+  margin: 0 0 6px;
+  font-size: 1.3rem;
+}
+
+p {
+  margin: 0;
+  color: var(--ink-700);
+}
+
+/* Eyebrow label (App header) */
+.eyebrow {
+  text-transform: uppercase;
+  letter-spacing: 0.2em;
+  font-size: 0.72rem;
+  color: var(--ink-500);
+}
+
+/* Subhead date range (App header) */
+.subhead {
+  white-space: nowrap;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 1rem;
+  color: var(--ink-500);
+}
+/* Monthly workout time, beside the brand in the header (MonthlyWorkoutTimeBlurb) */
+.monthly-workout-blurb {
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-end;
+  white-space: nowrap;
+  color: #ffffff;
+  font-size: clamp(1.1rem, 5.6vw, 2rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Greeting, brand and dates: gives way to the text beside it (App header) */
+.hero-intro {
+  min-width: 0;
+}
+
+.hero-intro .eyebrow {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.monthly-workout-percent {
+  color: rgb(var(--cadax-orange));
+  font-weight: 700;
+}

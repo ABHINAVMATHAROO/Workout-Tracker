@@ -1,4 +1,4 @@
-export type AppMode = 'log' | 'analyse' | 'coach'
+export type AppMode = 'log' | 'analyse'
 
 type FloatingModeNavProps = {
   mode: AppMode

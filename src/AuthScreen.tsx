@@ -1,13 +1,17 @@
-import Hyperspeed, { type HyperspeedOptions } from './hyperspeed/background'
+import { Suspense, lazy, memo } from 'react'
 
-type AuthVariant = 'loading' | 'signed-out' | 'pending-profile'
+// Only decoration: if it cannot be loaded, the screen works without it.
+const AuthBackground = lazy(() =>
+  import('./hyperspeed/AuthBackground').catch(() => ({ default: memo(() => null) }))
+)
+
+export type AuthVariant = 'loading' | 'signed-out' | 'pending-profile'
 
 type AuthScreenProps = {
   variant: AuthVariant
   onSignIn: () => void
   onCreateProfile: () => void
   onDeclineProfile: () => void
-  effectOptions?: Partial<HyperspeedOptions>
 }
 
 export default function AuthScreen({
@@ -15,12 +19,13 @@ export default function AuthScreen({
   onSignIn,
   onCreateProfile,
   onDeclineProfile,
-  effectOptions,
 }: AuthScreenProps) {
   return (
     <div className="auth-screen">
       <div className="auth-bg" aria-hidden="true">
-        <Hyperspeed effectOptions={effectOptions} />
+        <Suspense fallback={null}>
+          <AuthBackground />
+        </Suspense>
       </div>
       {variant === 'signed-out' ? (
         <div className="auth-screen-content auth-screen-full">

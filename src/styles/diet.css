@@ -1,0 +1,258 @@
+/* Log Diet card (LogDietCard, CalorieStepper) */
+.log-diet-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 2px 0 -14px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--ink-500);
+}
+
+/* The padding is the space between the words, so all of it can be tapped. */
+.log-diet-actions > :not([aria-hidden]) {
+  display: grid;
+  place-items: center;
+  min-width: 96px;
+  min-height: 44px;
+  padding: 0 24px;
+}
+
+.log-diet-actions button {
+  border: 0;
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Targets card (TargetsCard) */
+.target-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.target-row + .target-row {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+
+.target-name {
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.target-unit {
+  font-size: 0.8rem;
+  color: var(--ink-500);
+}
+
+.target-stepper {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.target-stepper button {
+  width: 48px;
+  height: 46px;
+  border: 0;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.target-stepper button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.target-stepper span {
+  min-width: 3.4rem;
+  text-align: center;
+  font-size: 1.2rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Horizontal rotary dial (CalorieDial) */
+.calorie-dial {
+  max-width: 560px;
+  margin: 0 auto;
+  border-radius: 16px;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.calorie-dial:active {
+  cursor: grabbing;
+}
+
+.calorie-dial:focus {
+  outline: none;
+}
+
+.calorie-dial:focus-visible {
+  outline: 2px solid rgb(var(--cadax-blue-light));
+  outline-offset: 4px;
+}
+
+.calorie-dial-value {
+  text-align: center;
+  font-size: 3.4rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-900);
+}
+
+.calorie-dial-value.is-unlogged {
+  color: rgb(106 120 154 / 0.6);
+}
+
+.calorie-dial-value span {
+  /* Out of the flow, so the number stays centred over the needle. */
+  position: absolute;
+  margin: 1.9rem 0 0 8px;
+  line-height: 1;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: var(--ink-500);
+}
+
+.calorie-dial svg {
+  display: block;
+  width: 100%;
+  margin-top: 14px;
+}
+
+.calorie-dial line {
+  stroke: var(--ink-500);
+  stroke-width: 1;
+  stroke-linecap: round;
+}
+
+.calorie-dial line.is-major {
+  stroke: var(--ink-900);
+  stroke-width: 1.5;
+}
+
+.calorie-dial line.calorie-dial-needle {
+  stroke: rgb(var(--cadax-orange));
+  stroke-width: 3;
+}
+
+.calorie-dial text {
+  text-anchor: middle;
+  font-size: 9px;
+  fill: var(--ink-500);
+}
+
+.calorie-stepper {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 48px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #ffffff;
+}
+
+.calorie-stepper button {
+  flex: 0 0 48px;
+  height: 100%;
+  border: 0;
+  background: transparent;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.calorie-stepper label {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.75rem;
+  color: var(--ink-500);
+}
+
+.calorie-stepper label:focus-within {
+  text-decoration: underline rgb(var(--cadax-orange)) 2px;
+  text-underline-offset: 6px;
+}
+
+.calorie-stepper input {
+  width: 4.2ch;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+  text-align: right;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--ink-900);
+}
+
+.log-diet-message:not(:empty) {
+  text-align: center;
+  margin-top: 12px;
+  font-size: 0.85rem;
+  color: var(--ink-900);
+}
+
+/* Above the floating nav, which would otherwise cover the buttons on small phones. */
+.diet-dialog {
+  z-index: 40;
+}
+
+.diet-dialog .dialog {
+  max-height: 100%;
+  overflow-y: auto;
+}
+
+.scan-date,
+.scan-warning {
+  font-size: 0.9rem;
+  color: var(--ink-900);
+}
+
+.scan-date-switch {
+  justify-self: start;
+}
+
+.scan-warning {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgb(var(--cadax-orange) / 0.25);
+}
+
+.scan-items {
+  margin: 0;
+  padding: 0;
+  max-height: 32vh;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 0.85rem;
+}
+
+.scan-items li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}

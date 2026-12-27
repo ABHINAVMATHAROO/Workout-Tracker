@@ -1,0 +1,329 @@
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 16px;
+  height: 26px;
+}
+
+.section-title {
+  display: flex;
+  flex-direction: column;
+  height: 26px;
+  gap: 6px;
+}
+
+.section-title-nowrap {
+  white-space: nowrap;
+}
+
+.section-title-with-year {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.section-title-year {
+  margin: 0;
+}
+
+.log-workout-head .section-title {
+  min-width: 0;
+  flex: 1;
+  height: auto;
+}
+
+.log-workout-head .chip-grid {
+  flex: 0 0 auto;
+}
+
+.log-workout-head {
+  height: auto;
+  align-items: center;
+}
+
+.log-workout-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+  display: block;
+  line-height: 1.2;
+}
+
+/* Muted helper text (global) */
+.muted {
+  color: var(--ink-500);
+  font-family: 'IBM Plex Sans', sans-serif;
+}
+
+/* Ghost button (dialogs, auth) */
+.ghost {
+  -webkit-appearance: none;
+  appearance: none;
+  border: 1px solid rgb(var(--cadax-blue-light) / 0.45);
+  background: transparent;
+  color: var(--ink-700);
+  padding: 8px 14px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+
+/* Primary CTA button (auth) */
+.cta {
+  border: none;
+  background: linear-gradient(120deg, var(--accent), var(--accent-2));
+  color: white;
+  padding: 10px 18px;
+  border-radius: 999px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 12px 22px rgba(17, 20, 37, 0.2);
+}
+
+.cta-orange {
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cadax-orange)),
+    rgb(var(--cadax-orange) / 0.82)
+  );
+  color: var(--ink-900);
+  box-shadow: 0 12px 22px rgb(var(--cadax-orange) / 0.28);
+}
+
+.cta:disabled,
+.ghost:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Auth CTA variant (AuthScreen) */
+.auth-cta {
+  background: rgb(var(--cadax-orange));
+  color: var(--ink-900);
+  box-shadow: 0 8px 16px rgb(var(--cadax-orange) / 0.22);
+  width: min(90vw, 550px);
+}
+
+/* Loading CTA variant (AuthScreen loading) */
+.auth-cta-loading {
+  height: 60px;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 2px;
+  padding: 10px 16px;
+}
+
+/* Loading CTA title (AuthScreen loading) */
+.auth-cta-title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* Loading CTA subtitle (AuthScreen loading) */
+.auth-cta-subtitle {
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Loading CTA spinner (AuthScreen loading) */
+.auth-cta-spinner {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid rgba(10, 16, 32, 0.2);
+  border-top-color: rgba(10, 16, 32, 0.65);
+  animation: auth-spin 0.8s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Chip grid layout (WeekToggle, WorkoutDetails) */
+.chip-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* WorkoutDetails categories layout (WorkoutDetailsCard) */
+.muscle-categories {
+  display: grid;
+  gap: 16px;
+  justify-items: center;
+}
+
+/* WorkoutDetails category label (WorkoutDetailsCard) */
+.muscle-category .label {
+  margin-bottom: 8px;
+  display: inline-block;
+  width: 100%;
+  text-align: center;
+}
+
+/* WorkoutDetails chip alignment (WorkoutDetailsCard) */
+.muscle-category .chip-grid {
+  justify-content: center;
+}
+
+/* WorkoutDetails chip (WorkoutDetailsCard) */
+.chip {
+  border: 1px solid rgba(13, 15, 26, 0.12);
+  border-radius: 999px;
+  padding: 8px 14px;
+  font-size: 0.9rem;
+  background: white;
+  cursor: pointer;
+  transition: transform 150ms ease, box-shadow 150ms ease;
+}
+
+.chip:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 16px rgba(17, 20, 37, 0.12);
+}
+
+/* WorkoutDetails selected chip (WorkoutDetailsCard) */
+.chip.selected {
+  background: rgb(var(--cadax-blue-light) / 0.18);
+  border-color: rgb(var(--cadax-blue-light) / 0.6);
+  color: var(--ink-900);
+}
+
+/* WorkoutDetails chip for today (WorkoutDetailsCard) */
+.chip.chip-today {
+  background: rgb(var(--cadax-green-light) / 0.22);
+  border-color: rgb(var(--cadax-green-light) / 0.7);
+  color: var(--ink-900);
+}
+
+/* WorkoutDetails chip for week (WorkoutDetailsCard) */
+.chip.chip-week {
+  background: rgb(var(--cadax-blue-light) / 0.2);
+  border-color: rgb(var(--cadax-blue-light) / 0.55);
+  color: var(--ink-900);
+}
+
+.chip.accent {
+  background: rgb(var(--cadax-blue-light) / 0.14);
+  border-color: rgb(var(--cadax-blue-light) / 0.4);
+  color: var(--ink-900);
+  cursor: default;
+}
+
+/* ThisWeekCard pills base (ThisWeekCard) */
+.pill {
+  height: 26px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  background: rgba(255, 179, 0, 0.2);
+  color: var(--ink-700);
+  font-size: var(--toggle-font-size);
+  font-weight: 600;
+}
+
+.pill-today {
+  background: rgb(var(--cadax-green-light) / 0.25);
+  color: var(--ink-700);
+}
+
+/* WeekToggle control (WeekToggle) */
+.week-toggle {
+  height: 26px;
+  min-width: 96px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  display: inline-flex;
+  align-items: center;
+  background: rgb(var(--cadax-green-light) / 0.35);
+  color: var(--ink-900);
+  position: relative;
+  transition: background 150ms ease;
+  overflow: hidden;
+}
+
+.week-toggle.is-week {
+  background: rgb(var(--cadax-blue-light) / 0.35);
+}
+
+.week-toggle-track {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  pointer-events: none;
+}
+
+.week-toggle-track-label {
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: rgba(10, 16, 32, 0.55);
+  white-space: nowrap;
+}
+
+.week-toggle-thumb {
+  height: 18px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 150ms ease;
+  position: relative;
+  z-index: 1;
+}
+
+.week-toggle.is-week .week-toggle-thumb {
+  transform: translateX(calc(100% - 5px));
+}
+
+.week-toggle-label {
+  font-size: var(--toggle-font-size);
+  font-weight: 600;
+  color: var(--ink-900);
+  white-space: nowrap;
+}
+
+.week-toggle.is-week .week-toggle-label {
+  color: var(--ink-900);
+}
+
+/* Progress card remaining pill (ThisWeekCard) */
+.pill-remaining {
+  background: rgba(170, 178, 200, 0.35);
+  color: var(--ink-700);
+}
+
+/* Short-lived message above the floating nav (App) */
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom, 0px) + 96px);
+  z-index: 30;
+  width: max-content;
+  max-width: calc(100vw - 48px);
+  padding: 12px 18px;
+  transform: translateX(-50%);
+  border-radius: 16px;
+  background: rgb(var(--cadax-orange));
+  color: var(--ink-900);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-align: center;
+}

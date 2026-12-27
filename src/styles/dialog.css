@@ -1,0 +1,38 @@
+/* Goal dialog backdrop (App) */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 16, 32, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 20;
+  padding: 24px;
+}
+
+/* Goal dialog container (App) */
+.dialog {
+  width: min(420px, 100%);
+  background: var(--surface);
+  border-radius: 20px;
+  border: 1px solid var(--line);
+  padding: 20px;
+  box-shadow: 0 24px 60px rgba(10, 16, 32, 0.28);
+  display: grid;
+  gap: 14px;
+}
+
+.dialog h3 {
+  margin: 0;
+}
+
+/* Goal dialog actions (App) */
+.dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.future-card {
+  background: linear-gradient(130deg, rgba(255, 255, 255, 0.95), rgba(230, 245, 255, 0.9));
+}

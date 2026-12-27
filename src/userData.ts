@@ -1,4 +1,4 @@
-import { doc, onSnapshot, setDoc } from 'firebase/firestore'
+import { deleteField, doc, onSnapshot, setDoc } from 'firebase/firestore'
 import { db } from './firebase'
 import type { DietLog } from './diet/dietStreak'
 
@@ -42,6 +42,8 @@ const save = (userId: string, fields: Record<string, unknown>) =>
 
 export const saveCalories = (userId: string, iso: string, calories: number) =>
   save(userId, { dietLog: { [iso]: calories } })
+
+export const clearCalories = (userId: string, iso: string) => save(userId, { dietLog: { [iso]: deleteField() } })
 
 export const saveDietTarget = (userId: string, calories: number) => save(userId, { dietTargetKcal: calories })
 

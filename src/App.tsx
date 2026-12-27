@@ -1,39 +1,30 @@
-import { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
-import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth'
-import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  onSnapshot,
-  query,
-  serverTimestamp,
-  setDoc,
-  where,
-} from 'firebase/firestore'
-import { auth, db, googleProvider } from './firebase'
-import MuscleMapSvg from './MuscleMapSvg'
-import { calculateStreaks } from './streakCalculator'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import AuthScreen from './AuthScreen'
-import { type HyperspeedOptions } from './hyperspeed/background'
-import StreakCard from './components/StreakCard'
-import FloatingModeNav, { type AppMode } from './components/FloatingModeNav'
-import MonthlyWorkoutTimeBlurb from './components/MonthlyWorkoutTimeBlurb'
-import LogModeView from './components/LogModeView'
-import LogDietCard from './components/LogDietCard'
 import AnalyseModeView from './components/AnalyseModeView'
+import AppHeader from './components/AppHeader'
+import FloatingModeNav, { type AppMode } from './components/FloatingModeNav'
+import LogDietCard from './components/LogDietCard'
+import LogModeView from './components/LogModeView'
+import MuscleMap from './components/MuscleMap'
+import StreakCard from './components/StreakCard'
 import TargetsCard from './components/TargetsCard'
+import {
+  addDays,
+  formatLocalIsoDate,
+  formatShortDate,
+  formatWeekday,
+  parseIsoDate,
+  startOfWeekMonday,
+} from './dates'
 import { calculateDietStreak } from './diet/dietStreak'
 import { isDeficit } from './diet/netCalories'
-import {
-  DEFAULT_USER_DATA,
-  saveCalories,
-  saveDietTarget,
-  saveNetTarget,
-  saveWorkoutTarget,
-  watchUserData,
-  type UserData,
-} from './userData'
+import { useAccount } from './hooks/useAccount'
+import { useBestStreaks } from './hooks/useBestStreaks'
+import { useToday } from './hooks/useToday'
+import { useUserData } from './hooks/useUserData'
+import { useWorkouts } from './hooks/useWorkouts'
+import { calculateStreaks } from './streakCalculator'
+import { clearCalories, saveCalories, saveDietTarget, saveNetTarget, saveWorkoutTarget } from './userData'
 
 const MUSCLE_CATEGORIES = {
   Push: ['Chest', 'Triceps', 'Shoulder'],
@@ -41,158 +32,15 @@ const MUSCLE_CATEGORIES = {
   Other: ['Legs', 'Core'],
 } as const
 
-const hyperspeedOptions: HyperspeedOptions = {
-  distortion: 'turbulentDistortion',
-  length: 400,
-  roadWidth: 10,
-  islandWidth: 2,
-  lanesPerRoad: 3,
-  fov: 90,
-  fovSpeedUp: 150,
-  speedUp: 2,
-  carLightsFade: 0.4,
-  totalSideLightSticks: 20,
-  lightPairsPerRoadWay: 40,
-  shoulderLinesWidthPercentage: 0.05,
-  brokenLinesWidthPercentage: 0.1,
-  brokenLinesLengthPercentage: 0.5,
-  lightStickWidth: [0.12, 0.5],
-  lightStickHeight: [1.3, 1.7],
-  movingAwaySpeed: [60, 80],
-  movingCloserSpeed: [-120, -160],
-  carLightsLength: [12, 80],
-  carLightsRadius: [0.05, 0.14],
-  carWidthPercentage: [0.3, 0.5],
-  carShiftX: [-0.8, 0.8],
-  carFloorSeparation: [0, 5],
-  colors: {
-    roadColor: 0x04070f,
-    islandColor: 0x0a1020,
-    background: 0x0a1020,
-    shoulderLines: 0xaeea00,
-    brokenLines: 0xffb300,
-    leftCars: [0xaeea00, 0xffb300],
-    rightCars: [0x4dd0e1, 0xffb300],
-    sticks: 0x4dd0e1,
-  },
-}
-
-type Workout = {
-  date: string
-  muscleGroups: string[]
-}
-
-type MuscleCounts = Map<string, number>
-
-const pad = (value: number) => String(value).padStart(2, '0')
-
-const formatLocalIsoDate = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-const parseIsoDate = (iso: string) => {
-  const [year, month, day] = iso.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-const startOfWeekMonday = (date: Date) => {
-  const dayIndex = (date.getDay() + 6) % 7
-  const start = new Date(date)
-  start.setDate(date.getDate() - dayIndex)
-  start.setHours(0, 0, 0, 0)
-  return start
-}
-
-const addDays = (date: Date, amount: number) => {
-  const next = new Date(date)
-  next.setDate(date.getDate() + amount)
-  return next
-}
-
-const formatWeekday = (date: Date) =>
-  new Intl.DateTimeFormat('en-US', { weekday: 'short' }).format(date)
-
-const formatRange = (start: Date, end: Date) => {
-  const startFmt = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-  }).format(start)
-  const endFmt = new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-  }).format(end)
-  return `${startFmt} - ${endFmt}`
-}
-
-const formatShortDate = (date: Date) =>
-  new Intl.DateTimeFormat('en-US', {
-    month: 'short',
-    day: 'numeric',
-  }).format(date)
-
-const MAX_GREETING_NAME = 12
-
-/** First name only, and none at all if it would crowd the header. */
-const getGreeting = (displayName: string | null | undefined) => {
-  const firstName = displayName?.trim().split(/\s+/)[0] ?? ''
-  return firstName && firstName.length <= MAX_GREETING_NAME ? `Hi, ${firstName}` : 'Hi'
-}
-
-const getCount = (counts: MuscleCounts, group: string) => counts.get(group) ?? 0
-
-type MuscleMapProps = {
-  weeklyCounts: MuscleCounts
-  selectedGroups: string[]
-  view: 'front' | 'back'
-  onToggle: (group: string) => void
-  onFlip: () => void
-}
-
-function MuscleMap({ weeklyCounts, selectedGroups, view, onToggle, onFlip }: MuscleMapProps) {
-  const workedGroups = useMemo(
-    () => new Set(Array.from(weeklyCounts.keys()).filter((group) => getCount(weeklyCounts, group) > 0)),
-    [weeklyCounts]
-  )
-
-  return (
-    <MuscleMapSvg
-      workedGroups={workedGroups}
-      selectedGroups={new Set(selectedGroups)}
-      view={view}
-      onToggle={onToggle}
-      onFlip={onFlip}
-    />
-  )
-}
-
-type AuthStatus = 'signed-out' | 'loading' | 'pending-profile' | 'ready'
-
-type ProfileData = {
-  bestWorkoutStreakWeeks?: number
-  bestGoalStreakWeeks?: number
-}
-
-const signInWithGoogle = async (setAuthStatus: (status: AuthStatus) => void) => {
-  setAuthStatus('loading')
-  await signInWithPopup(auth, googleProvider)
-}
-
-const CoachModeView = lazy(() => import('./train/CoachModeView'))
-
 export default function App() {
-  const today = useMemo(() => {
-    const now = new Date()
-    now.setHours(0, 0, 0, 0)
-    return now
-  }, [])
+  const today = useToday()
+  const todayIso = formatLocalIsoDate(today)
+  const { status, user, profile, setProfile, signIn, createProfile, declineProfile } = useAccount()
+  const userId = status === 'ready' && user ? user.uid : null
+  const { workouts, toggleMuscle, saveError } = useWorkouts(userId)
+  const { dietLog, dietTarget, netTarget, workoutTarget: goalDays } = useUserData(userId)
 
   const [appMode, setAppMode] = useState<AppMode>('log')
-  const [workouts, setWorkouts] = useState<Workout[]>([])
-  const [userData, setUserData] = useState<UserData>(DEFAULT_USER_DATA)
-  const { dietLog, dietTarget, netTarget, workoutTarget: goalDays } = userData
-  const [authStatus, setAuthStatus] = useState<AuthStatus>('loading')
-  const [user, setUser] = useState<User | null>(null)
-  const [pendingProfile, setPendingProfile] = useState<User | null>(null)
-  const [profileData, setProfileData] = useState<ProfileData | null>(null)
   const [showAllMuscleHighlights, setShowAllMuscleHighlights] = useState(false)
   const [muscleView, setMuscleView] = useState<'front' | 'back'>('front')
   const weekStart = useMemo(() => startOfWeekMonday(today), [today])
@@ -235,9 +83,17 @@ export default function App() {
 
   const { currentWorkoutStreak, bestWorkoutStreak, bestGoalStreak } =
     useMemo(() => calculateStreaks(workouts, goalDays, today), [workouts, goalDays, today])
-  const bestWorkoutDisplay = bestWorkoutStreak
+  useBestStreaks({ userId, workouts, goalDays, bestWorkoutStreak, bestGoalStreak, profile, setProfile })
 
-  const [selectedDate, setSelectedDate] = useState(() => formatLocalIsoDate(today))
+  const [selectedDate, setSelectedDate] = useState(todayIso)
+  const previousTodayIso = useRef(todayIso)
+  // Overnight, move on to the new day unless another day was picked.
+  useEffect(() => {
+    const previous = previousTodayIso.current
+    previousTodayIso.current = todayIso
+    setSelectedDate((selected) => (selected === previous ? todayIso : selected))
+  }, [todayIso])
+
   const weeklyMuscleCounts = useMemo(() => {
     const counts = new Map<string, number>()
     workoutsThisWeek.forEach((workout) => {
@@ -256,27 +112,9 @@ export default function App() {
   const dayWorkout = workouts.find((workout) => workout.date === selectedDate)
   const dayMuscles = dayWorkout?.muscleGroups ?? []
   const weeklyWorkedGroups = useMemo(
-    () => new Set(Array.from(weeklyMuscleCounts.keys()).filter((group) => getCount(weeklyMuscleCounts, group) > 0)),
+    () => new Set(Array.from(weeklyMuscleCounts.keys()).filter((group) => (weeklyMuscleCounts.get(group) ?? 0) > 0)),
     [weeklyMuscleCounts]
   )
-
-  const weeklyCountsByWeek = useMemo(() => {
-    const weekMap = new Map<string, Set<string>>()
-    workouts.forEach((workout) => {
-      const weekKey = formatLocalIsoDate(startOfWeekMonday(parseIsoDate(workout.date)))
-      const set = weekMap.get(weekKey) ?? new Set<string>()
-      set.add(workout.date)
-      weekMap.set(weekKey, set)
-    })
-    const counts = new Map<string, number>()
-    weekMap.forEach((set, key) => {
-      counts.set(key, set.size)
-    })
-    return counts
-  }, [workouts])
-
-  const previousWeekCountsRef = useRef<Map<string, number> | null>(null)
-  const previousGoalDaysRef = useRef<number | null>(null)
 
   const historyWeeks = useMemo(() => {
     const count = 8
@@ -310,243 +148,32 @@ export default function App() {
     [dietLog, netTarget, workoutDateSet]
   )
   const dietStreak = useMemo(
-    () => calculateDietStreak(dietLog, dietTarget, formatLocalIsoDate(today)),
-    [dietLog, dietTarget, today]
+    () => calculateDietStreak(dietLog, dietTarget, todayIso),
+    [dietLog, dietTarget, todayIso]
   )
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
-      setUser(nextUser)
-      if (!nextUser) {
-        setAuthStatus('signed-out')
-        setWorkouts([])
-        setUserData(DEFAULT_USER_DATA)
-        setProfileData(null)
-        return
-      }
-
-      setAuthStatus('loading')
-      const profileRef = doc(db, 'users', nextUser.uid)
-      try {
-        const profileSnap = await getDoc(profileRef)
-        if (!profileSnap.exists()) {
-          setPendingProfile(nextUser)
-          setAuthStatus('pending-profile')
-          return
-        }
-
-        setPendingProfile(null)
-        setProfileData(profileSnap.data() as ProfileData)
-        setAuthStatus('ready')
-      } catch (error) {
-        console.error('Failed to load profile', error)
-        setPendingProfile(nextUser)
-        setAuthStatus('pending-profile')
-      }
-    })
-
-    return unsubscribe
-  }, [])
-
-  useEffect(() => {
-    if (!user || authStatus !== 'ready') {
-      return undefined
-    }
-
-    const workoutsRef = collection(db, 'workouts')
-    const workoutsQuery = query(workoutsRef, where('userId', '==', user.uid))
-    return onSnapshot(workoutsQuery, (snapshot) => {
-      const next = snapshot.docs
-        .map((docSnapshot) => docSnapshot.data() as Workout & { userId?: string })
-        .map((data) => ({ date: data.date, muscleGroups: data.muscleGroups ?? [] }))
-      setWorkouts(next)
-    })
-  }, [authStatus, user])
-
-  useEffect(() => {
-    if (!user || authStatus !== 'ready') {
-      return undefined
-    }
-    return watchUserData(user.uid, setUserData)
-  }, [authStatus, user])
-
-  useEffect(() => {
-    if (!user || authStatus !== 'ready') {
-      return
-    }
-
-    const storedWorkoutBest = profileData?.bestWorkoutStreakWeeks ?? 0
-    const storedGoalBest = profileData?.bestGoalStreakWeeks ?? 0
-    const nextWorkoutBest = bestWorkoutStreak
-    const nextGoalBest = bestGoalStreak
-
-    let allowDecreaseWrite = false
-    const previousWeekCounts = previousWeekCountsRef.current
-    if (previousWeekCounts) {
-      previousWeekCounts.forEach((prevCount, weekKey) => {
-        const nextCount = weeklyCountsByWeek.get(weekKey) ?? 0
-        if (prevCount > 0 && nextCount === 0) {
-          allowDecreaseWrite = true
-        }
-        if (prevCount >= goalDays && nextCount < goalDays) {
-          allowDecreaseWrite = true
-        }
-      })
-    }
-    if (previousGoalDaysRef.current !== null && previousGoalDaysRef.current !== goalDays) {
-      allowDecreaseWrite = true
-    }
-
-    previousWeekCountsRef.current = weeklyCountsByWeek
-    previousGoalDaysRef.current = goalDays
-
-    const hasIncrease =
-      nextWorkoutBest > storedWorkoutBest || nextGoalBest > storedGoalBest
-    const hasDecrease =
-      nextWorkoutBest < storedWorkoutBest || nextGoalBest < storedGoalBest
-
-    if (!hasIncrease && !(hasDecrease && allowDecreaseWrite)) {
-      return
-    }
-
-    void setDoc(
-      doc(db, 'users', user.uid),
-      {
-        bestWorkoutStreakWeeks: nextWorkoutBest,
-        bestGoalStreakWeeks: nextGoalBest,
-      },
-      { merge: true }
-    )
-
-    setProfileData((prev) => ({
-      ...(prev ?? {}),
-      bestWorkoutStreakWeeks: nextWorkoutBest,
-      bestGoalStreakWeeks: nextGoalBest,
-    }))
-  }, [authStatus, bestGoalStreak, bestWorkoutStreak, goalDays, profileData, user, weeklyCountsByWeek])
-
-  const handleGoogleSignIn = async () => {
-    await signInWithGoogle(setAuthStatus)
-  }
-
-  const handleProfileCreate = async () => {
-    if (!pendingProfile) {
-      return
-    }
-
-    // Merge: this screen also appears when an existing profile fails to load,
-    // and a plain write would then erase that user's diet log.
-    await setDoc(
-      doc(db, 'users', pendingProfile.uid),
-      {
-        userId: pendingProfile.uid,
-        email: pendingProfile.email ?? '',
-        name: pendingProfile.displayName ?? '',
-        photoUrl: pendingProfile.photoURL ?? '',
-        bestWorkoutStreakWeeks: 0,
-        bestGoalStreakWeeks: 0,
-        createdAt: serverTimestamp(),
-      },
-      { merge: true }
-    )
-    setProfileData({ bestWorkoutStreakWeeks: 0, bestGoalStreakWeeks: 0 })
-    setPendingProfile(null)
-    setAuthStatus('ready')
-  }
-
-  const handleProfileDecline = async () => {
-    await signOut(auth)
-  }
-
-  const toggleDayMuscle = (group: string) => {
-    if (!user) {
-      return
-    }
-
-    const existing = workouts.find((workout) => workout.date === selectedDate)
-    const updatedMuscles = existing?.muscleGroups.includes(group)
-      ? existing.muscleGroups.filter((item) => item !== group)
-      : [...(existing?.muscleGroups ?? []), group]
-
-    const docId = `${user.uid}_${selectedDate}`
-    const workoutRef = doc(db, 'workouts', docId)
-
-    if (updatedMuscles.length === 0) {
-      void deleteDoc(workoutRef)
-      return
-    }
-
-    void setDoc(
-      workoutRef,
-      {
-        userId: user.uid,
-        date: selectedDate,
-        muscleGroups: updatedMuscles,
-        updatedAt: serverTimestamp(),
-      },
-      { merge: true }
-    )
-  }
-
-  if (authStatus === 'loading') {
+  if (!userId) {
     return (
       <AuthScreen
-        variant="loading"
-        onSignIn={handleGoogleSignIn}
-        onCreateProfile={handleProfileCreate}
-        onDeclineProfile={handleProfileDecline}
-        effectOptions={hyperspeedOptions}
+        variant={status === 'ready' ? 'loading' : status}
+        onSignIn={signIn}
+        onCreateProfile={createProfile}
+        onDeclineProfile={declineProfile}
       />
     )
   }
 
-  if (authStatus === 'signed-out') {
-    return (
-      <AuthScreen
-        variant="signed-out"
-        onSignIn={handleGoogleSignIn}
-        onCreateProfile={handleProfileCreate}
-        onDeclineProfile={handleProfileDecline}
-        effectOptions={hyperspeedOptions}
-      />
-    )
-  }
-
-  if (authStatus === 'pending-profile' && pendingProfile) {
-    return (
-      <AuthScreen
-        variant="pending-profile"
-        onSignIn={handleGoogleSignIn}
-        onCreateProfile={handleProfileCreate}
-        onDeclineProfile={handleProfileDecline}
-        effectOptions={hyperspeedOptions}
-      />
-    )
-  }
+  const toggleDayMuscle = (group: string) => void toggleMuscle(selectedDate, group)
 
   return (
     <>
     <div className="app">
-      <header className="hero">
-        <div className="hero-intro">
-          <p className="eyebrow">
-            {getGreeting(user?.displayName)}
-          </p>
-          <h1 className="brand">
-            <img
-              className="brand-mark"
-              src={`${import.meta.env.BASE_URL}cadax.svg`}
-              alt=""
-            />
-            CADAX
-          </h1>
-          <p className="subhead">{formatRange(weekStart, addDays(weekStart, 6))}</p>
-        </div>
-        <MonthlyWorkoutTimeBlurb
-          monthLabel={currentMonthLabel}
-          percentLabel={monthlyWorkoutTimePercentLabel}
-        />
-      </header>
+      <AppHeader
+        displayName={user?.displayName ?? null}
+        weekStart={weekStart}
+        monthLabel={currentMonthLabel}
+        percentLabel={monthlyWorkoutTimePercentLabel}
+      />
 
       {appMode === 'log' ? (
         <LogModeView
@@ -557,15 +184,14 @@ export default function App() {
           dietDateSet={dietDateSet}
           deficitDateSet={deficitDateSet}
           dietCard={
-            user ? (
-              <LogDietCard
-                selectedDate={selectedDate}
-                todayIso={formatLocalIsoDate(today)}
-                formatDateLabel={(iso) => formatShortDate(parseIsoDate(iso))}
-                log={dietLog}
-                onSaveCalories={(iso, calories) => saveCalories(user.uid, iso, calories)}
-              />
-            ) : null
+            <LogDietCard
+              selectedDate={selectedDate}
+              todayIso={todayIso}
+              formatDateLabel={(iso) => formatShortDate(parseIsoDate(iso))}
+              log={dietLog}
+              onSaveCalories={(iso, calories) => saveCalories(userId, iso, calories)}
+              onClearCalories={(iso) => clearCalories(userId, iso)}
+            />
           }
           formatWeekday={formatWeekday}
           formatLocalIsoDate={formatLocalIsoDate}
@@ -591,7 +217,7 @@ export default function App() {
           weeklyWorkedGroups={weeklyWorkedGroups}
           onToggleDayMuscle={toggleDayMuscle}
         />
-      ) : appMode === 'analyse' ? (
+      ) : (
         <>
           <AnalyseModeView
             historyWeeks={historyWeeks}
@@ -604,7 +230,7 @@ export default function App() {
             streakCard={
               <StreakCard
                 currentWorkoutStreak={currentWorkoutStreak}
-                bestWorkoutStreak={bestWorkoutDisplay}
+                bestWorkoutStreak={bestWorkoutStreak}
                 currentDietStreak={dietStreak.current}
                 bestDietStreak={dietStreak.best}
               />
@@ -612,30 +238,21 @@ export default function App() {
             formatShortDate={formatShortDate}
             formatLocalIsoDate={formatLocalIsoDate}
           />
-          {user ? (
-            <TargetsCard
-              workoutTarget={goalDays}
-              dietTarget={dietTarget}
-              netTarget={netTarget}
-              onSaveWorkoutTarget={(days) => saveWorkoutTarget(user.uid, days)}
-              onSaveDietTarget={(calories) => saveDietTarget(user.uid, calories)}
-              onSaveNetTarget={(calories) => saveNetTarget(user.uid, calories)}
-            />
-          ) : null}
+          <TargetsCard
+            workoutTarget={goalDays}
+            dietTarget={dietTarget}
+            netTarget={netTarget}
+            onSaveWorkoutTarget={(days) => saveWorkoutTarget(userId, days)}
+            onSaveDietTarget={(calories) => saveDietTarget(userId, calories)}
+            onSaveNetTarget={(calories) => saveNetTarget(userId, calories)}
+          />
         </>
-      ) : (
-        <Suspense
-          fallback={
-            <section className="card">
-              <p className="muted">Loading coach mode...</p>
-            </section>
-          }
-        >
-          <CoachModeView userId={user?.uid ?? null} />
-        </Suspense>
       )}
     </div>
     <FloatingModeNav mode={appMode} onChangeMode={setAppMode} />
+    <p role="alert" className={saveError ? 'toast' : ''}>
+      {saveError}
+    </p>
     </>
   )
 }

@@ -1,3 +1,5 @@
+import { addDays, formatLocalIsoDate, parseIsoDate, startOfWeekMonday } from './dates.ts'
+
 type WorkoutEntry = {
   date: string
 }
@@ -7,30 +9,6 @@ type WeekSummary = {
   hasWorkout: boolean
   meetsGoal: boolean
   isCurrentWeek: boolean
-}
-
-const pad = (value: number) => String(value).padStart(2, '0')
-
-const formatLocalIsoDate = (date: Date) =>
-  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-
-const parseIsoDate = (iso: string) => {
-  const [year, month, day] = iso.split('-').map(Number)
-  return new Date(year, month - 1, day)
-}
-
-const addDays = (date: Date, amount: number) => {
-  const next = new Date(date)
-  next.setDate(date.getDate() + amount)
-  return next
-}
-
-const startOfWeekMonday = (date: Date) => {
-  const dayIndex = (date.getDay() + 6) % 7
-  const start = new Date(date)
-  start.setDate(date.getDate() - dayIndex)
-  start.setHours(0, 0, 0, 0)
-  return start
 }
 
 const computeCurrentStreak = (

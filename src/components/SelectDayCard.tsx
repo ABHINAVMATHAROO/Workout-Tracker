@@ -49,9 +49,13 @@ export default function SelectDayCard({
   const monthDates = useMemo(() => {
     const monthStart = new Date(displayedMonth.getFullYear(), displayedMonth.getMonth(), 1)
     const monthStartWeekStart = new Date(monthStart)
-    monthStartWeekStart.setDate(monthStart.getDate() - ((monthStart.getDay() + 6) % 7))
+    const leadingDays = (monthStart.getDay() + 6) % 7
+    monthStartWeekStart.setDate(monthStart.getDate() - leadingDays)
+    const daysInMonth = new Date(monthStart.getFullYear(), monthStart.getMonth() + 1, 0).getDate()
+    // Some months touch six weeks, such as a 31-day month that starts on a Saturday.
+    const weeks = Math.max(5, Math.ceil((leadingDays + daysInMonth) / 7))
 
-    return Array.from({ length: 35 }, (_, idx) => {
+    return Array.from({ length: weeks * 7 }, (_, idx) => {
       const date = new Date(monthStartWeekStart)
       date.setDate(monthStartWeekStart.getDate() + idx)
       return date
@@ -284,8 +288,7 @@ export default function SelectDayCard({
         </div>
       ) : (
         <div
-          className={`month-grid-wrap ${isMonthDragging ? 'is-dragging' : ''}`}
-          style={{ ['--month-drag-offset' as string]: `${monthDragOffsetY}px` }}
+          className="month-grid-wrap"
           onWheel={handleMonthWheel}
           onPointerDown={handleMonthPointerDown}
           onPointerMove={handleMonthPointerMove}
@@ -305,42 +308,49 @@ export default function SelectDayCard({
               </span>
             ))}
           </div>
-          <div
-            key={displayedMonth.getTime()}
-            className={`month-grid ${monthEntry ? `month-grid-from-${monthEntry}` : ''}`}
-          >
-            {monthDates.map((date) => {
-              const iso = formatLocalIsoDate(date)
-              const hasWorkout = workoutDateSet.has(iso)
-              const isToday = iso === todayIso
-              const isSelected = iso === selectedDate
-              const isFuture = date.getTime() > today.getTime()
-              const inDisplayedMonth = date.getMonth() === displayedMonth.getMonth()
-              return (
-                <button
-                  key={iso}
-                  type="button"
-                  className={[
-                    'month-day-circle',
-                    hasWorkout ? 'has-workout' : '',
-                    dietDateSet.has(iso) ? 'has-diet' : '',
-                    deficitDateSet.has(iso) ? 'has-deficit' : '',
-                    isToday ? 'today' : '',
-                    isSelected ? 'selected' : '',
-                    inDisplayedMonth ? '' : 'outside',
-                  ].join(' ')}
-                  onClick={() => {
-                    onSelectDate(iso)
-                    if (inDisplayedMonth) {
-                      setMonthTitleDateIso(iso)
-                    }
-                  }}
-                  disabled={isFuture}
-                >
-                  <span className="month-day-label">{date.getDate()}</span>
-                </button>
-              )
-            })}
+          <div className="month-viewport">
+            <div
+              className={`month-drag ${isMonthDragging ? 'is-dragging' : ''}`}
+              style={{ ['--month-drag-offset' as string]: `${monthDragOffsetY}px` }}
+            >
+              <div
+                key={displayedMonth.getTime()}
+                className={`month-grid ${monthEntry ? `month-grid-from-${monthEntry}` : ''}`}
+              >
+                {monthDates.map((date) => {
+                  const iso = formatLocalIsoDate(date)
+                  const hasWorkout = workoutDateSet.has(iso)
+                  const isToday = iso === todayIso
+                  const isSelected = iso === selectedDate
+                  const isFuture = date.getTime() > today.getTime()
+                  const inDisplayedMonth = date.getMonth() === displayedMonth.getMonth()
+                  return (
+                    <button
+                      key={iso}
+                      type="button"
+                      className={[
+                        'month-day-circle',
+                        hasWorkout ? 'has-workout' : '',
+                        dietDateSet.has(iso) ? 'has-diet' : '',
+                        deficitDateSet.has(iso) ? 'has-deficit' : '',
+                        isToday ? 'today' : '',
+                        isSelected ? 'selected' : '',
+                        inDisplayedMonth ? '' : 'outside',
+                      ].join(' ')}
+                      onClick={() => {
+                        onSelectDate(iso)
+                        if (inDisplayedMonth) {
+                          setMonthTitleDateIso(iso)
+                        }
+                      }}
+                      disabled={isFuture}
+                    >
+                      <span className="month-day-label">{date.getDate()}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
           </div>
         </div>
       )}

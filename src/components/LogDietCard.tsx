@@ -14,6 +14,7 @@ type LogDietCardProps = {
   formatDateLabel: (iso: string) => string
   log: DietLog
   onSaveCalories: (iso: string, calories: number) => Promise<void>
+  onClearCalories: (iso: string) => Promise<void>
 }
 
 type Scan = {
@@ -33,6 +34,8 @@ const RULE_TEXT = {
 /** Where the dial rests on a day with nothing logged. */
 const DIAL_START = 1200
 
+const UNDO_MS = 6000
+
 const format = (value: number) => value.toLocaleString('en-US')
 
 export default function LogDietCard({
@@ -41,6 +44,7 @@ export default function LogDietCard({
   formatDateLabel,
   log,
   onSaveCalories,
+  onClearCalories,
 }: LogDietCardProps) {
   const calories = log[selectedDate]
   const dateLabel = formatDateLabel(selectedDate)
@@ -49,11 +53,19 @@ export default function LogDietCard({
   const [message, setMessage] = useState('')
   /** Value under the needle, until it shows up in the log. */
   const [turning, setTurning] = useState<number | null>(null)
+  /** What was just cleared, while it can still be undone. */
+  const [cleared, setCleared] = useState<{ iso: string; calories: number } | null>(null)
   const [scan, setScan] = useState<Scan | null>(null)
   const [scanDraft, setScanDraft] = useState('')
 
   useEffect(() => setMessage(''), [selectedDate])
   useEffect(() => setTurning(null), [selectedDate, calories])
+
+  useEffect(() => {
+    if (!cleared) return undefined
+    const timer = window.setTimeout(() => setCleared(null), UNDO_MS)
+    return () => window.clearTimeout(timer)
+  }, [cleared])
 
   const save = async (action: Promise<void>) => {
     setMessage('')
@@ -65,6 +77,18 @@ export default function LogDietCard({
       setMessage('Could not save. Check your connection and try again.')
       return false
     }
+  }
+
+  const clear = async () => {
+    if (calories === undefined) return
+    setCleared({ iso: selectedDate, calories })
+    if (!(await save(onClearCalories(selectedDate)))) setCleared(null)
+  }
+
+  const undoClear = () => {
+    if (!cleared) return
+    setCleared(null)
+    void save(onSaveCalories(cleared.iso, cleared.calories))
   }
 
   const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
@@ -101,6 +125,9 @@ export default function LogDietCard({
     Math.abs(scanItemSum - scan.result.total) > scan.result.total * 0.05
   const isReading = progress !== null
 
+  const isLogged = calories !== undefined
+  const canUndo = !isLogged && turning === null && cleared?.iso === selectedDate
+
   const shownCalories = turning ?? calories
 
   return (
@@ -119,21 +146,49 @@ export default function LogDietCard({
       <CalorieDial
         key={selectedDate}
         value={calories ?? DIAL_START}
-        isLogged={calories !== undefined}
+        isLogged={isLogged}
         label={`Calories for ${dateLabel}`}
         onTurn={setTurning}
-        onCommit={(next) => save(onSaveCalories(selectedDate, next))}
+        onCommit={(next) => {
+          // Turned back to the logged value: the log will not change, so stop here.
+          if (next === calories) setTurning(null)
+          return save(onSaveCalories(selectedDate, next))
+        }}
       />
 
-      <button
-        type="button"
-        className="log-diet-upload"
-        aria-label={isReading ? undefined : 'or, upload here: calorie screenshot'}
-        disabled={isReading}
-        onClick={() => fileInput.current?.click()}
-      >
-        {isReading ? `Reading… ${progress}%` : 'or, upload here'}
-      </button>
+      <div className="log-diet-actions">
+        {canUndo ? (
+          <span role="status">cleared</span>
+        ) : (
+          <button
+            type="button"
+            aria-label={isReading ? undefined : 'Upload a calorie screenshot'}
+            disabled={isReading}
+            onClick={() => fileInput.current?.click()}
+          >
+            {isReading ? `Reading… ${progress}%` : isLogged ? 'upload' : 'or, upload here'}
+          </button>
+        )}
+        {!isReading && (isLogged || canUndo) ? (
+          <>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              aria-label={canUndo ? 'Undo clear' : `Clear calories for ${dateLabel}`}
+              // Until a turn is logged, clearing would be overwritten by it.
+              disabled={turning !== null}
+              // The second tap of a double tap would undo the first.
+              onClick={(event) => {
+                if (event.detail > 1) return
+                if (canUndo) undoClear()
+                else void clear()
+              }}
+            >
+              {canUndo ? 'undo' : 'clear'}
+            </button>
+          </>
+        ) : null}
+      </div>
       <input
         ref={fileInput}
         type="file"
